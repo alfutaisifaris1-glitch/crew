@@ -515,7 +515,7 @@ $('#artistIn').addEventListener('input', renderSugg);
 $('#artistIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const v = $('#artistIn').value.trim(); if (v) { const hit = Object.keys(CATALOG).find(n => n.toLowerCase() === v.toLowerCase()); addArtist(hit || v, 'picked'); $('#artistIn').value = ''; renderTaste(); } } });
 
 /* ---------- Spotify: each visitor signs in with their own account (Authorization Code with PKCE, no server) ---------- */
-const SPOTIFY_CLIENT_ID = '__SPOTIFY_CLIENT_ID__';
+const SPOTIFY_CLIENT_ID = 'b3e6c03778b0402d920dd3ee2b1a4d1d';
 const SPOTIFY_SCOPES = 'user-top-read user-read-recently-played';
 const KEY_OAUTH = 'crew-spotify-oauth';
 const spotifyReady = /^[0-9a-f]{32}$/i.test(SPOTIFY_CLIENT_ID);
