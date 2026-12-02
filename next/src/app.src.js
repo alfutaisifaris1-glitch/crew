@@ -93,7 +93,8 @@ const SLUG = {'Urban & Latin': 'urban', 'Hip-hop': 'hiphop', 'Folk & World': 'fo
 const SHOTS = {rock: 5, indie: 5, pop: 5, urban: 5, electronic: 5, hiphop: 5};   // photos per genre; the rest have two
 const vari = e => 1 + hash(String(e.id)) % (SHOTS[SLUG[e.genre]] || 2);
 const thumb = e => `img/t-${SLUG[e.genre] || 'other'}-${vari(e)}.webp`, photo = e => `img/g-${SLUG[e.genre] || 'other'}-${vari(e)}.webp`;
-const stagePic = a => { const g = SLUG[genreOf(a)] || 'other'; return `img/t-${g}-${1 + hash(norm(a.name)) % (SHOTS[g] || 2)}.webp`; };   // an artist without a Spotify picture
+/* An artist without a Spotify picture gets a stage photo for their genre; `used` keeps two artists in one row from sharing a photo while others are free. */
+const stagePic = (a, used) => { const g = SLUG[genreOf(a)] || 'other', n = SHOTS[g] || 2; let k = hash(norm(a.name)) % n; for (let i = 0; used && i < n && used.has(g + k); i++) k = (k + 1) % n; if (used) used.add(g + k); return `img/t-${g}-${k + 1}.webp`; };
 const myCity = () => P.city && P.city !== 'Another city' ? P.city : 'Madrid';
 const ccOf = city => { for (const k of CITYN.keys()) if (k.startsWith(city + '|')) return k.split('|')[1]; return 'ES'; };
 
@@ -263,7 +264,9 @@ let heroT = null;
 const wb = (h, q) => (' ' + h).includes(' ' + q);
 const exactly = (e, q) => e._a === q || e._l.includes(q);
 const nameRank = (e, q) => e._n === q || e._l.includes(q) ? 0 : e._n.startsWith(q) || e._l.some(n => n.startsWith(q)) ? 1 : wb(e._n, q) || e._l.some(n => wb(n, q)) ? 2 : 9;
+const searchText = t => { const raw = String(t || '').trim(); return raw.length >= 2 ? raw : ''; };
 function rank(e, q) {
+  if (q.length < 2) return q && (e._n === q || e._l.includes(q)) ? 0 : 9;   // one letter or none: only a name that is exactly that
   const r = nameRank(e, q); if (r < 9) return r;
   if (wb(e._c, q)) return 3;
   if (wb(e._v, q) || wb(e._t, q)) return 4;
@@ -276,13 +279,13 @@ function why(e, q) {
   return e.title && e.title !== e.artist && !wb(e._c, q) && !wb(e._v, q) && wb(e._t, q) ? e.title : '';
 }
 function heroSearch() {
-  const raw = $('#heroSearch').value.trim(), q = norm(raw), box = $('#heroResults');
-  if (raw.length < 2) { box.innerHTML = ''; return; }
+  const raw = searchText($('#heroSearch').value), q = norm(raw), box = $('#heroResults');
+  if (!raw) { box.innerHTML = ''; return; }
   const city = myCity(), cc = ccOf(city), near = e => e.city === city ? 0 : e.country === cc ? 1 : 2;   // best match first, then closest to you, then soonest
-  const hits = q.length < 2 ? [] : EVENTS.map(e => [rank(e, q), e]).filter(x => x[0] < 9);
+  const hits = EVENTS.map(e => [rank(e, q), e]).filter(x => x[0] < 9);
   hits.sort((a, b) => a[0] - b[0] || near(a[1]) - near(b[1]) || a[1].date.localeCompare(b[1].date));
   box.innerHTML = hits.length ? hits.slice(0, 4).map(x => gigRow(x[1], null, {year: true, note: why(x[1], q)})).join('') + (hits.length > 4 ? `<p><a class="link" href="#gigs" data-q="${esc(raw)}">See all ${fmtN(hits.length)} concerts</a></p>` : '')
-    : `<p>${!LOADED && !FAILED ? 'Looking through the concerts…' : `No concerts for “${esc(raw)}” in our list yet. Tours are added as they’re announced.`} <a class="link" href="#gigs">Browse all concerts</a></p>`;
+    : `<p>${!LOADED && !FAILED ? 'Looking through the concerts…' : `No concerts for “${esc(raw)}” in our list yet. They may not have dates in Europe announced.`} <a class="link" href="#gigs">Browse all concerts</a></p>`;
 }
 function resetHero() { const hs = $('#heroSearch'); if (!hs.value && !$('#heroResults').innerHTML) return; hs.value = ''; $('#heroResults').innerHTML = ''; $('#heroClear').hidden = true; $('.hero').classList.remove('searching'); }
 
@@ -291,18 +294,19 @@ const F = {cc: 'ES', city: 'Madrid', month: '', genre: 'All', q: '', qMode: '', 
 /* Starting a search widens the list to all of Europe (and remembers where you were); clearing it brings your city back.
    mode: '' anything typed (names, places, venues), 'exact' one artist's concerts. */
 function setQuery(text, mode) {
-  const had = !!F.q.trim(), has = !!String(text).trim();
+  const had = !!searchText(F.q), has = !!searchText(text);
   if (has && !had) { F.prev = {cc: F.cc, city: F.city}; F.cc = ''; F.city = ''; }
   if (!has && had && F.prev) { F.cc = F.prev.cc; F.city = F.prev.city; F.prev = null; }
   F.q = text; F.qMode = has ? mode || '' : ''; F.n = 30;
+  if (F.qMode === 'exact') F.qExact = norm(text); else if (!String(text).trim()) F.qExact = '';   // editing the field and coming back to the same artist keeps the artist's own list
 }
 function inScope(anyMonth) {
-  const T = tasteCtx(), raw = F.q.trim(), q = norm(raw), m = !raw ? null : !q ? () => false : F.qMode === 'exact' ? e => exactly(e, q) : e => rank(e, q) < 9;
+  const T = tasteCtx(), raw = searchText(F.q), q = norm(raw), m = !raw ? null : !q ? () => false : F.qMode === 'exact' ? e => exactly(e, q) : e => rank(e, q) < 9;
   return e => (!m || m(e)) && (!F.cc || e.country === F.cc) && (!F.city || e.city === F.city) && (anyMonth || !F.month || e.date.startsWith(F.month)) && (F.genre === 'All' || e.genre === F.genre) && (!F.mine || fit(e, T));
 }
 /* Browsing is in date order. A search puts the best match first (the list is already in date order, and sort keeps that within a rank). */
 function gigList() {
-  const list = EVENTS.filter(inScope(false)), q = norm(F.q);
+  const list = EVENTS.filter(inScope(false)), q = norm(searchText(F.q));
   if (!q || F.qMode === 'exact') return list;
   const r = new Map(list.map(e => [e, rank(e, q)]));
   return list.sort((a, b) => r.get(a) - r.get(b));
@@ -322,18 +326,24 @@ function renderGigs() {
   if ($('#fQ').value !== F.q) $('#fQ').value = F.q;
   $('#fClear').hidden = !F.q;
   const list = gigList(), T = tasteCtx(), box = $('#gigList'), more = $('#gigMore'), empty = $('#gigEmpty');
-  const raw = F.q.trim(), spot = F.city || COUNTRY[F.cc] || '', where = (spot ? 'in ' + spot : raw ? 'across Europe' : 'in Europe') + (F.month ? ' in ' + fmt(F.month + '-01').my : '');
+  const raw = searchText(F.q), spot = F.city || COUNTRY[F.cc] || '', where = (spot ? 'in ' + spot : raw ? 'across Europe' : 'in Europe') + (F.month ? ' in ' + fmt(F.month + '-01').my : '');
   const head = !raw ? `${plural(list.length, 'concert', 'concerts')} ${where}` : F.qMode === 'exact' ? `${fmtN(list.length)} ${raw} ${list.length === 1 ? 'concert' : 'concerts'} ${where}` : `${plural(list.length, 'concert', 'concerts')} for “${raw}” ${where}`;
   $('#gCount').textContent = !LOADED && !FAILED ? 'Loading concerts across Europe…' : head;
   $('#gNote').hidden = !FAILED;
   let html = '', last = '';
-  const q = norm(F.q), searching = !!raw;   // search results are ranked, not grouped by month, so each row carries its own year
+  const q = norm(raw), searching = !!raw;   // search results are ranked, not grouped by month, so each row carries its own year
   for (const e of list.slice(0, F.n)) { const m = e.date.slice(0, 7); if (!searching && m !== last) { html += `<h2 class="month">${esc(fmt(e.date).my)}</h2>`; last = m; } html += gigRow(e, T, {year: searching, note: searching ? why(e, q) : ''}); }
   if (!LOADED && !FAILED) html += '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
   box.innerHTML = html;
   more.hidden = list.length <= F.n; more.textContent = `Show more concerts (${fmtN(list.length - F.n)} left)`;
   empty.hidden = list.length > 0 || (!LOADED && !FAILED);
-  if (!empty.hidden) empty.innerHTML = `<h3>No concerts match</h3><p>${FAILED ? 'The full list didn’t load, so only Madrid is searched. Try again above.' : F.q ? `No concerts for “${esc(F.q)}” in our list yet. Check the spelling; tours are added as they’re announced.` : 'Nothing for these filters. Try another month, city or genre.'}</p><div class="row">${F.q && !FAILED ? '<button class="btn sm ghost" type="button" data-clearq>Clear search</button>' : '<button class="btn sm ghost" type="button" data-clear>Clear filters</button>'}</div>`;
+  if (!empty.hidden) {
+    const elsewhere = raw && q && (F.cc || F.city || F.month || F.genre !== 'All' || F.mine) ? EVENTS.filter(F.qMode === 'exact' ? e => exactly(e, q) : e => rank(e, q) < 9).length : 0;
+    empty.innerHTML = FAILED ? `<h3>No concerts match</h3><p>The full list didn’t load, so only Madrid is searched. Try again above.</p><div class="row"><button class="btn sm ghost" type="button" data-clear>Clear filters</button></div>`
+      : elsewhere ? `<h3>None with these filters</h3><p>“${esc(raw)}” has ${plural(elsewhere, 'concert', 'concerts')} across Europe, but none ${esc([spot ? 'in ' + spot : '', F.month ? 'in ' + fmt(F.month + '-01').my : '', F.genre !== 'All' ? 'under ' + F.genre : '', F.mine ? 'that fit your taste' : ''].filter(Boolean).join(' '))}.</p><div class="row"><button class="btn sm" type="button" data-widen>Show all ${fmtN(elsewhere)}</button><button class="btn sm ghost" type="button" data-clearq>Clear search</button></div>`
+      : raw ? `<h3>No concerts match</h3><p>No concerts for “${esc(raw)}” in our list yet. Check the spelling; they may not have dates in Europe announced.</p><div class="row"><button class="btn sm ghost" type="button" data-clearq>Clear search</button></div>`
+      : `<h3>No concerts match</h3><p>Nothing for these filters. Try another month, city or genre.</p><div class="row"><button class="btn sm ghost" type="button" data-clear>Clear filters</button></div>`;
+  }
 }
 
 /* ---------- for you ---------- */
@@ -359,7 +369,7 @@ function renderForYou() {
   const r = myGigs(), T = tasteCtx(), n = P.artists.length;
   const one = n === 1 ? P.artists[0].name : '';
   const sum = !n ? `Here’s what fits your taste in ${r.city}.` : r.on.size ? `${one || `${r.on.size} of your ${n} artists`} ${one || r.on.size === 1 ? 'has' : 'have'} concerts in Europe in the next 12 months.${r.inCountry ? ` ${r.inCountry === 1 ? 'One of those concerts is' : fmtN(r.inCountry) + ' of those concerts are'} in ${COUNTRY[r.cc] || r.cc}.` : ''}` : one ? `${one} has no concerts in our list yet.` : `None of your ${n} artists have concerts in our list yet.`;
-  const avs = P.artists.slice(0, 12).map(a => `<figure class="${r.on.has(norm(a.name)) ? 'tour' : ''}"><img src="${a.img ? esc(a.img) : stagePic(a)}" alt="" loading="lazy" width="60" height="60"><figcaption>${esc(a.name)}</figcaption></figure>`).join('');
+  const usedPics = new Set(), avs = P.artists.slice(0, 12).map(a => `<figure class="${r.on.has(norm(a.name)) ? 'tour' : ''}"><img src="${a.img ? esc(a.img) : stagePic(a, usedPics)}" alt="" loading="lazy" width="60" height="60"><figcaption>${esc(a.name)}</figcaption></figure>`).join('');
   box.innerHTML = `<h1 class="screen-title">Your tour map</h1><p class="summary">${esc(sum)}</p>${avs ? `<div class="avs">${avs}</div>` : ''}
     ${r.mine.length ? `<div class="mapbox" style="margin-top:18px"><canvas id="fyMap" role="img" aria-label="Map of Europe showing the cities where your artists play"></canvas></div><div class="sec-head"><h2>Your artists on tour</h2></div><div id="fyTour">${r.groups.map(g => gigRow(g.first, T, {year: true, label: g.first._a === g.key ? `You listen to ${g.first.artist}` : `${g.name} is playing`}) + (g.n > 1 ? `<a class="link more" href="#gigs" data-q="${esc(g.name)}" data-exact>All ${fmtN(g.n)} ${esc(g.name)} concerts</a>` : '')).join('')}</div>` : ''}
     ${r.more.length ? `<div class="sec-head"><h2>More in your taste in ${esc(r.city)}</h2></div>${r.more.map(e => gigRow(e, T, {year: true})).join('')}` : ''}
@@ -464,7 +474,7 @@ function inviteConcert() {
   const val = e => (e._a && T.mine.has(e._a) ? 8 : 0) + (e.genre !== 'Other' && T.genres.has(e.genre) ? 4 : 0) + (2 - prom(e)) * 3 - Math.abs(new Date(e.date + 'T12:00:00') - mid) / day / 10;
   const pool = EVENTS.filter(e => !e.titleOnly && inWin(e)), best = (f, v = val) => pool.filter(f).sort((a, b) => v(b) - v(a))[0];
   const here = CITIES[city + '|' + cc], far = e => { const p = CITIES[e.city + '|' + e.country]; return here && p ? km(here, p) : 2500; };
-  const c = best(e => e.city === city) || best(e => e.country === cc) || best(() => true, e => val(e) - far(e) / 50);
+  const c = best(e => e.city === city) || best(e => e.country === cc) || best(() => true, e => val(e) - Math.floor(far(e) / 250) * 100);
   return c ? {c, timed: true} : {c: P.pc, timed: false};
 }
 async function deliverInvite() {
@@ -592,20 +602,24 @@ function passHTML(n) {
 }
 /* The reminder is real: a calendar file for the night, with an alert the day before, that the phone's own calendar opens. */
 const icsText = v => String(v || '').replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/([,;])/g, '\\$1');
-const daysTo = c => Math.round((new Date(c.date + 'T12:00:00') - new Date(todayISO() + 'T12:00:00')) / 864e5);
 const timed = c => !c.end && /^\d{1,2}:\d{2}/.test(c.time || '');
-const alertText = c => daysTo(c) >= 1 ? 'an alert the day before' : timed(c) ? 'an alert two hours before' : '';
+/* The alert a night can still have: the day before; failing that, two hours before a concert with a start time; none once both have passed. */
+function alertFor(c) {
+  const soon = Date.now() + 5 * 6e4;
+  if (timed(c)) { const tm = /^(\d{1,2}):(\d{2})/.exec(c.time), start = new Date(`${c.date}T${pad(+tm[1])}:${tm[2]}:00`).getTime(); return start - 864e5 > soon ? {trigger: '-P1D', text: 'an alert the day before', lead: 'Tomorrow: '} : start - 72e5 > soon ? {trigger: '-PT2H', text: 'an alert two hours before', lead: 'Tonight: '} : null; }
+  return new Date(c.date + 'T12:00:00').getTime() - 864e5 > soon ? {trigger: '-PT12H', text: 'an alert the day before', lead: 'Tomorrow: '} : null;   // noon the day before
+}
 function icsFor(n) {
   const c = n.pc, m = n.match, ymd = d => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`, hm = d => `${pad(d.getHours())}${pad(d.getMinutes())}00`;
-  const tm = /^(\d{1,2}):(\d{2})/.exec(c.time || ''), allDay = !timed(c), soon = daysTo(c) < 1;
-  let start, end, alarm;
-  if (allDay) { const a = new Date(c.date + 'T12:00:00'), b = new Date((c.end || c.date) + 'T12:00:00'); b.setDate(b.getDate() + 1); start = ';VALUE=DATE:' + ymd(a); end = ';VALUE=DATE:' + ymd(b); alarm = soon ? '' : '-PT12H'; }   // noon the day before
-  else { const a = new Date(`${c.date}T${pad(+tm[1])}:${tm[2]}:00`), b = new Date(a.getTime() + 3 * 36e5); start = `:${ymd(a)}T${hm(a)}`; end = `:${ymd(b)}T${hm(b)}`; alarm = soon ? '-PT2H' : '-P1D'; }
+  const tm = /^(\d{1,2}):(\d{2})/.exec(c.time || ''), allDay = !timed(c), al = alertFor(c);
+  let start, end;
+  if (allDay) { const a = new Date(c.date + 'T12:00:00'), b = new Date((c.end || c.date) + 'T12:00:00'); b.setDate(b.getDate() + 1); start = ';VALUE=DATE:' + ymd(a); end = ';VALUE=DATE:' + ymd(b); }
+  else { const a = new Date(`${c.date}T${pad(+tm[1])}:${tm[2]}:00`), b = new Date(a.getTime() + 3 * 36e5); start = `:${ymd(a)}T${hm(a)}`; end = `:${ymd(b)}T${hm(b)}`; }
   const title = `${c.artist} with ${m.name}`, lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//CREW//Concert crew//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT',
     `UID:crew-${String(c.id).replace(/[^A-Za-z0-9]/g, '')}-${session}@crew`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '')}`, `DTSTART${start}`, `DTEND${end}`,
     `SUMMARY:${icsText(title)}`, `LOCATION:${icsText([c.venue, c.city, COUNTRY[c.country]].filter(Boolean).join(', '))}`,
     `DESCRIPTION:${icsText(`Meet ${m.name}: ${n.plan.point}, ${n.plan.time.charAt(0).toLowerCase() + n.plan.time.slice(1)}.\nMeet in public and tell a friend your plans.\nPlanned with CREW.`)}`,
-    ...(alarm ? ['BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsText((soon ? 'Tonight: ' : 'Tomorrow: ') + title)}`, `TRIGGER:${alarm}`, 'END:VALARM'] : []), 'END:VEVENT', 'END:VCALENDAR'];
+    ...(al ? ['BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsText(al.lead + title)}`, `TRIGGER:${al.trigger}`, 'END:VALARM'] : []), 'END:VEVENT', 'END:VCALENDAR'];
   const enc = new TextEncoder(), fold = l => { const out = []; let cur = ''; for (const ch of l) { if (enc.encode(cur + ch).length > 73) { out.push(cur); cur = ' ' + ch; } else cur += ch; } out.push(cur); return out.join('\r\n'); };   // at most 75 bytes a line
   return lines.map(fold).join('\r\n') + '\r\n';
 }
@@ -615,8 +629,8 @@ function addToCalendar(cid, btn) {
   a.href = url; a.download = `crew-${norm(n.pc.artist).replace(/ /g, '-').slice(0, 40) || 'concert'}.ics`; a.rel = 'noopener'; a.hidden = true;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
   log('calendar_add', {c: cid});
-  const row = btn && btn.closest('.row'), note = row ? row.nextElementSibling : $('#pass .calnote'), al = alertText(n.pc);
-  if (note && note.classList.contains('calnote')) note.textContent = 'Open the file to save the night in your calendar.' + (al ? ` You’ll get ${al}.` : '');
+  const row = btn && btn.closest('.row'), note = row ? row.nextElementSibling : $('#pass .calnote'), al = alertFor(n.pc);
+  if (note && note.classList.contains('calnote')) note.textContent = 'Open the file to save the night in your calendar.' + (al ? ` You’ll get ${al.text}.` : '');
 }
 const calBtn = n => `<button class="btn sm ghost" type="button" data-cal="${esc(n.pc.id)}">Add to calendar</button>`;
 function renderPlan() {
@@ -625,7 +639,7 @@ function renderPlan() {
   $('#planForm').hidden = !!P.plan; $('#confirmPlan').hidden = !!P.plan; $('#toNights').hidden = !P.plan; $('#planCal').hidden = !P.plan; $('#planCal').dataset.cal = c.id; $('#reminder').hidden = !P.plan;
   $('#planStatus').textContent = P.plan ? `${m.name} confirmed too. You’re going together.` : ''; $('#planStatus').classList.toggle('ok', !!P.plan);
   if (!P.plan) return;
-  { const al = alertText(c); $('#pass').innerHTML = passHTML({pc: P.pc, match: P.match, plan: P.plan}) + `<p class="fine calnote">Add it to your phone’s calendar${al ? ' and you’ll get ' + al : ''}.</p>`; }
+  { const al = alertFor(c); $('#pass').innerHTML = passHTML({pc: P.pc, match: P.match, plan: P.plan}) + `<p class="fine calnote">Add it to your phone’s calendar${al ? ' and you’ll get ' + al.text : ''}.</p>`; }
   $('#warmNote').textContent = `Play ${c.artist} on the way and send it to ${m.name}.`;
   const mineA = P.artists.find(a => norm(a.name) === norm(c.artist)), sp = c.sp || (mineA && mineA.link && (mineA.link.match(/artist\/([A-Za-z0-9]{22})/) || [])[1]);
   $('#warmup').innerHTML = sp && !c.titleOnly ? `<iframe title="${esc(c.artist)} on Spotify" src="https://open.spotify.com/embed/artist/${esc(sp)}?theme=0" height="152" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>` : `<a class="btn sm ghost" href="https://open.spotify.com/search/${encodeURIComponent(c.artist)}" target="_blank" rel="noopener">Listen on Spotify</a>`;
@@ -834,6 +848,7 @@ document.addEventListener('click', e => {
   else if (d.city) { const [c, cc] = d.city.split('|'); Object.assign(F, {cc, city: c, q: '', qMode: '', prev: null, mine: false, n: 30}); go('gigs'); }
   else if (d.genre) { F.genre = d.genre; F.n = 30; log('filter', {g: F.genre}); renderGigs(); }
   else if ('mine' in d) { F.mine = !F.mine; F.n = 30; renderGigs(); }
+  else if ('widen' in d) { Object.assign(F, {cc: '', city: '', month: '', genre: 'All', mine: false, prev: null, n: 30}); renderGigs(); }
   else if ('clearq' in d) { $('#fQ').value = ''; setQuery(''); renderGigs(); }
   else if ('clear' in d) { Object.assign(F, {cc: '', city: '', month: '', genre: 'All', q: '', qMode: '', prev: null, mine: false, n: 30}); renderGigs(); }
   else if (t.id === 'gigMore') { F.n += 30; renderGigs(); }
@@ -872,7 +887,7 @@ $('#msgIn').addEventListener('focus', () => setTimeout(() => window.scrollTo(0, 
   hs.addEventListener('blur', () => setTimeout(mode, 180));
   hs.addEventListener('input', () => { mode(); clearTimeout(heroT); heroT = setTimeout(heroSearch, 120); });
   hc.addEventListener('click', () => { hs.value = ''; heroSearch(); hs.blur(); mode(); }); }
-$('#fQ').addEventListener('input', () => { clearTimeout(heroT); heroT = setTimeout(() => { setQuery($('#fQ').value.trim()); const pos = document.activeElement === $('#fQ'); renderGigs(); if (pos) $('#fQ').focus(); }, 160); });
+$('#fQ').addEventListener('input', () => { clearTimeout(heroT); heroT = setTimeout(() => { { const v = $('#fQ').value.trim(); setQuery(v, F.qExact && norm(v) === F.qExact ? 'exact' : ''); } const pos = document.activeElement === $('#fQ'); renderGigs(); if (pos) $('#fQ').focus(); }, 160); });
 $('#fClear').addEventListener('click', () => { $('#fQ').value = ''; setQuery(''); renderGigs(); $('#fQ').focus(); });
 $('#gRetry').addEventListener('click', () => { dataP = null; FAILED = false; renderGigs(); loadData(); });
 $('#fCountry').addEventListener('change', e => { F.cc = e.target.value; F.city = ''; F.prev = null; F.n = 30; renderGigs(); });
