@@ -89,8 +89,9 @@ function loadData() {
 const pick = e => { const o = {}; for (const k of ['id', 'artist', 'title', 'titleOnly', 'lineup', 'date', 'end', 'time', 'venue', 'city', 'country', 'genre', 'type', 'url', 'source', 'sp']) if (e[k] != null) o[k] = e[k]; return o; };
 const place = e => [e.venue, e.city].filter(Boolean).join(', ');
 const SLUG = {'Urban & Latin': 'urban', 'Hip-hop': 'hiphop', 'Folk & World': 'folk', Indie: 'indie', Rock: 'rock', Pop: 'pop', Electronic: 'electronic', Jazz: 'jazz', Classical: 'classical'};
-const vari = id => 1 + hash(String(id)) % 2;
-const thumb = e => `img/t-${SLUG[e.genre] || 'other'}-${vari(e.id)}.webp`, photo = e => `img/g-${SLUG[e.genre] || 'other'}-${vari(e.id)}.webp`;
+const SHOTS = {rock: 5, indie: 5, pop: 5, urban: 5, electronic: 5, hiphop: 5};   // photos per genre; the rest have two
+const vari = e => 1 + hash(String(e.id)) % (SHOTS[SLUG[e.genre]] || 2);
+const thumb = e => `img/t-${SLUG[e.genre] || 'other'}-${vari(e)}.webp`, photo = e => `img/g-${SLUG[e.genre] || 'other'}-${vari(e)}.webp`;
 const myCity = () => P.city && P.city !== 'Another city' ? P.city : 'Madrid';
 const ccOf = city => { for (const k of CITYN.keys()) if (k.startsWith(city + '|')) return k.split('|')[1]; return 'ES'; };
 
