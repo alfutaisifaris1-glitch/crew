@@ -340,7 +340,7 @@ function renderGigs() {
   if (!empty.hidden) {
     const elsewhere = raw && q && (F.cc || F.city || F.month || F.genre !== 'All' || F.mine) ? EVENTS.filter(F.qMode === 'exact' ? e => exactly(e, q) : e => rank(e, q) < 9).length : 0;
     empty.innerHTML = FAILED ? `<h3>No concerts match</h3><p>The full list didn’t load, so only Madrid is searched. Try again above.</p><div class="row"><button class="btn sm ghost" type="button" data-clear>Clear filters</button></div>`
-      : elsewhere ? `<h3>None with these filters</h3><p>“${esc(raw)}” has ${plural(elsewhere, 'concert', 'concerts')} across Europe, but none ${esc([spot ? 'in ' + spot : '', F.month ? 'in ' + fmt(F.month + '-01').my : '', F.genre !== 'All' ? 'under ' + F.genre : '', F.mine ? 'that fit your taste' : ''].filter(Boolean).join(' '))}.</p><div class="row"><button class="btn sm" type="button" data-widen>Show all ${fmtN(elsewhere)}</button><button class="btn sm ghost" type="button" data-clearq>Clear search</button></div>`
+      : elsewhere ? `<h3>None with these filters</h3><p>“${esc(raw)}” has ${plural(elsewhere, 'concert', 'concerts')} across Europe, but none ${esc([spot ? 'in ' + spot : '', F.month ? 'in ' + fmt(F.month + '-01').my : '', F.genre !== 'All' ? 'under ' + F.genre : '', F.mine ? 'that fit your taste' : ''].filter(Boolean).join(' '))}.</p><div class="row"><button class="btn sm" type="button" data-widen>${elsewhere === 1 ? 'Show it' : 'Show all ' + fmtN(elsewhere)}</button><button class="btn sm ghost" type="button" data-clearq>Clear search</button></div>`
       : raw ? `<h3>No concerts match</h3><p>No concerts for “${esc(raw)}” in our list yet. Check the spelling; they may not have dates in Europe announced.</p><div class="row"><button class="btn sm ghost" type="button" data-clearq>Clear search</button></div>`
       : `<h3>No concerts match</h3><p>Nothing for these filters. Try another month, city or genre.</p><div class="row"><button class="btn sm ghost" type="button" data-clear>Clear filters</button></div>`;
   }
@@ -848,9 +848,9 @@ document.addEventListener('click', e => {
   else if (d.city) { const [c, cc] = d.city.split('|'); Object.assign(F, {cc, city: c, q: '', qMode: '', prev: null, mine: false, n: 30}); go('gigs'); }
   else if (d.genre) { F.genre = d.genre; F.n = 30; log('filter', {g: F.genre}); renderGigs(); }
   else if ('mine' in d) { F.mine = !F.mine; F.n = 30; renderGigs(); }
-  else if ('widen' in d) { Object.assign(F, {cc: '', city: '', month: '', genre: 'All', mine: false, prev: null, n: 30}); renderGigs(); }
-  else if ('clearq' in d) { $('#fQ').value = ''; setQuery(''); renderGigs(); }
-  else if ('clear' in d) { Object.assign(F, {cc: '', city: '', month: '', genre: 'All', q: '', qMode: '', prev: null, mine: false, n: 30}); renderGigs(); }
+  else if ('widen' in d) { Object.assign(F, {cc: '', city: '', month: '', genre: 'All', mine: false, prev: null, n: 30}); renderGigs(); chipsHome(); }
+  else if ('clearq' in d) { $('#fQ').value = ''; setQuery(''); renderGigs(); chipsHome(); }
+  else if ('clear' in d) { Object.assign(F, {cc: '', city: '', month: '', genre: 'All', q: '', qMode: '', prev: null, mine: false, n: 30}); renderGigs(); chipsHome(); }
   else if (t.id === 'gigMore') { F.n += 30; renderGigs(); }
   else if (d.add) { addArtist(d.add, 'picked'); $('#artistIn').value = ''; renderMusic(); }
   else if (d.rm) { P.artists.splice(+d.rm, 1); save(); renderMusic(); }
@@ -888,6 +888,7 @@ $('#msgIn').addEventListener('focus', () => setTimeout(() => window.scrollTo(0, 
   hs.addEventListener('input', () => { mode(); clearTimeout(heroT); heroT = setTimeout(heroSearch, 120); });
   hc.addEventListener('click', () => { hs.value = ''; heroSearch(); hs.blur(); mode(); }); }
 $('#fQ').addEventListener('input', () => { clearTimeout(heroT); heroT = setTimeout(() => { { const v = $('#fQ').value.trim(); setQuery(v, F.qExact && norm(v) === F.qExact ? 'exact' : ''); } const pos = document.activeElement === $('#fQ'); renderGigs(); if (pos) $('#fQ').focus(); }, 160); });
+const chipsHome = () => { const row = $('#v-gigs .chips.scroll'); if (row) row.scrollLeft = 0; };
 $('#fClear').addEventListener('click', () => { $('#fQ').value = ''; setQuery(''); renderGigs(); $('#fQ').focus(); });
 $('#gRetry').addEventListener('click', () => { dataP = null; FAILED = false; renderGigs(); loadData(); });
 $('#fCountry').addEventListener('change', e => { F.cc = e.target.value; F.city = ''; F.prev = null; F.n = 30; renderGigs(); });
