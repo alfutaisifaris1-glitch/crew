@@ -16,6 +16,8 @@ img{max-width:100%;height:auto}
 .skip{position:fixed;left:12px;top:calc(var(--sat) + 6px);z-index:60;height:44px;padding:0 16px;border:0;border-radius:999px;background:#fff;color:#000;font-weight:700;font-size:15px;transform:translateY(-220%)}
 .skip:focus{transform:none}
 h1,h2,h3,p{margin:0}
+h1,h2,h3,.invite b,.person .more,.status{text-wrap:balance}   /* no one-word last lines */
+p,.fine,.muted,.msg{text-wrap:pretty}
 h2{font-size:24px;line-height:1.15;letter-spacing:-.015em;font-weight:700;text-wrap:balance}
 h3{font-size:17px;font-weight:700;margin-bottom:6px}
 .muted{color:var(--t2)}
@@ -328,6 +330,10 @@ body.member #home-privacy{margin-top:36px}
 .invite .ring b{display:grid;font-size:15px;line-height:1}
 #threadNote{margin:4px 0 6px}
 .pass+.row{margin-bottom:0}
+.row.duo{display:grid;grid-template-columns:1fr 1fr}   /* two actions side by side, a third across both */
+.row.duo>.btn{width:auto;padding:0 8px}
+.row.duo>.wide{grid-column:1/-1}
+.row.duo>.status{margin:2px 0 0;text-align:center}
 .calnote{min-height:1px;margin:8px 0 26px}
 .calnote:empty{display:block;margin:0 0 26px}
 .compose{display:flex;gap:8px;align-items:center}

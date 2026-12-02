@@ -150,7 +150,7 @@
     </div>
     <p class="fine">Early access: Spotify is open to invited testers. Not invited yet? Pick your artists below.</p>
     <p class="status" id="spotStatus" role="status"></p>
-    <div class="field"><label for="artistIn">Or pick a few artists</label><input class="in" type="text" id="artistIn" placeholder="Type an artist, e.g. Rosalía" autocomplete="off" enterkeyhint="done"></div>
+    <div class="field"><label for="artistIn">Or pick a few artists</label><input class="in" type="text" id="artistIn" placeholder="Type an artist, e.g. Oasis" autocomplete="off" enterkeyhint="done"></div>
     <div class="sugg" id="sugg"></div>
     <div class="picked" id="picked"></div>
     <div class="field"><span class="lbl">Genres you love</span><div class="chips wrapchips" id="tasteGenres" role="group" aria-label="Genres you love"></div></div>
@@ -196,6 +196,7 @@
 
 <section class="view pushed chat" id="v-thread" data-title="">
   <div class="wrap narrow">
+    <h1 class="sr" id="threadH">Chat</h1>
     <div class="msgs" id="threadBody" aria-live="polite"></div>
   </div>
   <div class="actions stack">
@@ -208,7 +209,7 @@
 
 <section class="view pushed" id="v-plan" data-title="Your plan">
   <div class="wrap narrow">
-    <h1 class="screen-title">Plan the night</h1>
+    <h1 class="screen-title" id="planTitle">Plan the night</h1>
     <p class="muted" id="planCrumb"></p>
     <div id="planForm">
       <div class="field"><label for="meetPoint">Meeting point</label><select class="in" id="meetPoint"><option>Outside the venue entrance</option><option>A bar next to the venue</option><option>The nearest metro exit</option></select></div>
@@ -228,10 +229,10 @@
     <h1 class="screen-title">How was the night?</h1>
     <p class="muted" id="revCrumb"></p>
     <p class="fine" id="revNote" hidden>The review opens the morning after the concert. You can try it now; a try-out doesn’t count as your review.</p>
-    <div class="field"><span class="lbl">Did you go together?</span><div class="chips wrapchips" id="rWent"></div></div>
-    <div class="field"><span class="lbl">How comfortable did you feel? (1 to 5)</span><div class="chips wrapchips" id="rComfort"></div></div>
-    <div class="field"><span class="lbl">How well did your music taste match? (1 to 5)</span><div class="chips wrapchips" id="rMusic"></div></div>
-    <div class="field"><span class="lbl">Would you go to another concert together?</span><div class="chips wrapchips" id="rAgain"></div></div>
+    <div class="field"><span class="lbl" id="rWentL">Did you go together?</span><div class="chips wrapchips" id="rWent" role="group" aria-labelledby="rWentL"></div></div>
+    <div class="field"><span class="lbl" id="rComfortL">How comfortable did you feel? (1 to 5)</span><div class="chips wrapchips" id="rComfort" role="group" aria-labelledby="rComfortL"></div></div>
+    <div class="field"><span class="lbl" id="rMusicL">How well did your music taste match? (1 to 5)</span><div class="chips wrapchips" id="rMusic" role="group" aria-labelledby="rMusicL"></div></div>
+    <div class="field"><span class="lbl" id="rAgainL">Would you go to another concert together?</span><div class="chips wrapchips" id="rAgain" role="group" aria-labelledby="rAgainL"></div></div>
     <div class="field"><label for="rText">What would make it better? (optional)</label><textarea class="in area" id="rText"></textarea></div>
     <p class="err" id="eReview" role="alert"></p>
     <div class="actions"><button class="btn glow wide" type="button" id="sendReview">Save review</button></div>
@@ -250,13 +251,13 @@
 <section class="view pushed" id="v-team" data-title="Team">
   <div class="wrap">
     <h1 class="screen-title">Early-access results</h1>
-    <p class="muted">Everything here is counted on this device only. Target set before testing: at least 3 of 5 testers sign up and pick a concert.</p>
+    <p class="muted">Counted on this device only. Our target: 3 of every 5 visitors sign up and pick a concert.</p>
     <p class="fine" id="teamNote"></p>
     <div class="kpis"><div class="kpi">Visitors who signed up<b id="conv">0%</b></div><div class="kpi">Tapped Connect Spotify<b id="spotKpi">0 of 0</b></div><div class="kpi">Comfort after the night<b id="comfortKpi">–</b></div></div>
     <div class="funnel" id="funnel"></div>
     <h3>Interest per concert</h3>
     <div class="tablewrap"><table><thead><tr><th>Concert</th><th>Taps</th><th>Sign-ups</th></tr></thead><tbody id="perConcert"></tbody></table></div>
-    <div class="row"><button class="btn sm" id="newTester" type="button">Start next tester</button><button class="btn sm ghost" id="copy" type="button">Copy results</button><button class="btn sm ghost" id="reset" type="button">Reset test data</button></div>
+    <div class="row"><button class="btn sm" id="newTester" type="button">Start a new visitor</button><button class="btn sm ghost" id="copy" type="button">Copy results</button><button class="btn sm ghost" id="reset" type="button">Reset results</button></div>
     <p class="status" id="teamMsg" role="status"></p>
   </div>
 </section>

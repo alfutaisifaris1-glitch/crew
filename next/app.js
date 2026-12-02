@@ -13,7 +13,8 @@ const PREVIEW = /\/next\/(index\.html)?$/.test(location.pathname);   // a previe
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[ch]));
-const norm = s => String(s || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const FOLD = {'ø': 'o', 'ł': 'l', 'đ': 'd', 'ß': 'ss', 'æ': 'ae', 'œ': 'oe', 'ı': 'i', 'þ': 'th', 'ð': 'd'};
+const norm = s => String(s || '').normalize('NFKD').replace(/\p{M}+/gu, '').toLowerCase().replace(/[øłđßæœıþð]/g, ch => FOLD[ch]).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 const pad = n => String(n).padStart(2, '0');
 const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
@@ -92,6 +93,7 @@ const SLUG = {'Urban & Latin': 'urban', 'Hip-hop': 'hiphop', 'Folk & World': 'fo
 const SHOTS = {rock: 5, indie: 5, pop: 5, urban: 5, electronic: 5, hiphop: 5};   // photos per genre; the rest have two
 const vari = e => 1 + hash(String(e.id)) % (SHOTS[SLUG[e.genre]] || 2);
 const thumb = e => `img/t-${SLUG[e.genre] || 'other'}-${vari(e)}.webp`, photo = e => `img/g-${SLUG[e.genre] || 'other'}-${vari(e)}.webp`;
+const stagePic = a => { const g = SLUG[genreOf(a)] || 'other'; return `img/t-${g}-${1 + hash(norm(a.name)) % (SHOTS[g] || 2)}.webp`; };   // an artist without a Spotify picture
 const myCity = () => P.city && P.city !== 'Another city' ? P.city : 'Madrid';
 const ccOf = city => { for (const k of CITYN.keys()) if (k.startsWith(city + '|')) return k.split('|')[1]; return 'ES'; };
 
@@ -261,7 +263,6 @@ let heroT = null;
 const wb = (h, q) => (' ' + h).includes(' ' + q);
 const exactly = (e, q) => e._a === q || e._l.includes(q);
 const nameRank = (e, q) => e._n === q || e._l.includes(q) ? 0 : e._n.startsWith(q) || e._l.some(n => n.startsWith(q)) ? 1 : wb(e._n, q) || e._l.some(n => wb(n, q)) ? 2 : 9;
-const named = (e, q) => nameRank(e, q) < 9;
 function rank(e, q) {
   const r = nameRank(e, q); if (r < 9) return r;
   if (wb(e._c, q)) return 3;
@@ -276,27 +277,27 @@ function why(e, q) {
 }
 function heroSearch() {
   const raw = $('#heroSearch').value.trim(), q = norm(raw), box = $('#heroResults');
-  if (q.length < 2) { box.innerHTML = ''; return; }
-  const city = myCity(), cc = ccOf(city), near = e => e.city === city ? 0 : e.country === cc ? 1 : 2;   // best name match first, then closest to you, then soonest
-  const hits = EVENTS.map(e => [nameRank(e, q), e]).filter(x => x[0] < 9);
+  if (raw.length < 2) { box.innerHTML = ''; return; }
+  const city = myCity(), cc = ccOf(city), near = e => e.city === city ? 0 : e.country === cc ? 1 : 2;   // best match first, then closest to you, then soonest
+  const hits = q.length < 2 ? [] : EVENTS.map(e => [rank(e, q), e]).filter(x => x[0] < 9);
   hits.sort((a, b) => a[0] - b[0] || near(a[1]) - near(b[1]) || a[1].date.localeCompare(b[1].date));
   box.innerHTML = hits.length ? hits.slice(0, 4).map(x => gigRow(x[1], null, {year: true, note: why(x[1], q)})).join('') + (hits.length > 4 ? `<p><a class="link" href="#gigs" data-q="${esc(raw)}">See all ${fmtN(hits.length)} concerts</a></p>` : '')
-    : `<p>${!LOADED && !FAILED ? 'Looking through the concerts…' : `No concerts for “${esc(raw)}” in our list yet.`} <a class="link" href="#gigs">Browse all concerts</a></p>`;
+    : `<p>${!LOADED && !FAILED ? 'Looking through the concerts…' : `No concerts for “${esc(raw)}” in our list yet. Tours are added as they’re announced.`} <a class="link" href="#gigs">Browse all concerts</a></p>`;
 }
 function resetHero() { const hs = $('#heroSearch'); if (!hs.value && !$('#heroResults').innerHTML) return; hs.value = ''; $('#heroResults').innerHTML = ''; $('#heroClear').hidden = true; $('.hero').classList.remove('searching'); }
 
 /* ---------- gigs ---------- */
 const F = {cc: 'ES', city: 'Madrid', month: '', genre: 'All', q: '', qMode: '', mine: false, n: 30};
 /* Starting a search widens the list to all of Europe (and remembers where you were); clearing it brings your city back.
-   mode: '' anything typed in the list (names, places, venues), 'name' a name search from Home, 'exact' one artist's concerts. */
+   mode: '' anything typed (names, places, venues), 'exact' one artist's concerts. */
 function setQuery(text, mode) {
-  const had = !!norm(F.q), has = !!norm(text);
+  const had = !!F.q.trim(), has = !!String(text).trim();
   if (has && !had) { F.prev = {cc: F.cc, city: F.city}; F.cc = ''; F.city = ''; }
   if (!has && had && F.prev) { F.cc = F.prev.cc; F.city = F.prev.city; F.prev = null; }
   F.q = text; F.qMode = has ? mode || '' : ''; F.n = 30;
 }
 function inScope(anyMonth) {
-  const T = tasteCtx(), q = norm(F.q), m = !q ? null : F.qMode === 'exact' ? e => exactly(e, q) : F.qMode === 'name' ? e => named(e, q) : e => rank(e, q) < 9;
+  const T = tasteCtx(), raw = F.q.trim(), q = norm(raw), m = !raw ? null : !q ? () => false : F.qMode === 'exact' ? e => exactly(e, q) : e => rank(e, q) < 9;
   return e => (!m || m(e)) && (!F.cc || e.country === F.cc) && (!F.city || e.city === F.city) && (anyMonth || !F.month || e.date.startsWith(F.month)) && (F.genre === 'All' || e.genre === F.genre) && (!F.mine || fit(e, T));
 }
 /* Browsing is in date order. A search puts the best match first (the list is already in date order, and sort keeps that within a rank). */
@@ -321,17 +322,18 @@ function renderGigs() {
   if ($('#fQ').value !== F.q) $('#fQ').value = F.q;
   $('#fClear').hidden = !F.q;
   const list = gigList(), T = tasteCtx(), box = $('#gigList'), more = $('#gigMore'), empty = $('#gigEmpty');
-  const spot = F.city || COUNTRY[F.cc] || '', when = F.month ? ' in ' + fmt(F.month + '-01').my : '', where = (F.q ? `for “${F.q}” ${spot ? 'in ' + spot : 'across Europe'}` : `in ${spot || 'Europe'}`) + when;
-  $('#gCount').textContent = !LOADED && !FAILED ? 'Loading concerts across Europe…' : `${plural(list.length, 'concert', 'concerts')} ${where}`;
+  const raw = F.q.trim(), spot = F.city || COUNTRY[F.cc] || '', where = (spot ? 'in ' + spot : raw ? 'across Europe' : 'in Europe') + (F.month ? ' in ' + fmt(F.month + '-01').my : '');
+  const head = !raw ? `${plural(list.length, 'concert', 'concerts')} ${where}` : F.qMode === 'exact' ? `${fmtN(list.length)} ${raw} ${list.length === 1 ? 'concert' : 'concerts'} ${where}` : `${plural(list.length, 'concert', 'concerts')} for “${raw}” ${where}`;
+  $('#gCount').textContent = !LOADED && !FAILED ? 'Loading concerts across Europe…' : head;
   $('#gNote').hidden = !FAILED;
   let html = '', last = '';
-  const q = norm(F.q), searching = !!q;   // search results are ranked, not grouped by month, so each row carries its own year
+  const q = norm(F.q), searching = !!raw;   // search results are ranked, not grouped by month, so each row carries its own year
   for (const e of list.slice(0, F.n)) { const m = e.date.slice(0, 7); if (!searching && m !== last) { html += `<h2 class="month">${esc(fmt(e.date).my)}</h2>`; last = m; } html += gigRow(e, T, {year: searching, note: searching ? why(e, q) : ''}); }
   if (!LOADED && !FAILED) html += '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
   box.innerHTML = html;
   more.hidden = list.length <= F.n; more.textContent = `Show more concerts (${fmtN(list.length - F.n)} left)`;
   empty.hidden = list.length > 0 || (!LOADED && !FAILED);
-  if (!empty.hidden) empty.innerHTML = `<h3>No concerts match</h3><p>${FAILED ? 'The full list didn’t load, so only Madrid is searched. Try again above.' : F.q ? `Nothing found for “${esc(F.q)}”. Check the spelling, or clear the search.` : 'Nothing for these filters. Try another month, city or genre.'}</p><div class="row"><button class="btn sm ghost" type="button" data-clear>Clear filters</button></div>`;
+  if (!empty.hidden) empty.innerHTML = `<h3>No concerts match</h3><p>${FAILED ? 'The full list didn’t load, so only Madrid is searched. Try again above.' : F.q ? `No concerts for “${esc(F.q)}” in our list yet. Check the spelling; tours are added as they’re announced.` : 'Nothing for these filters. Try another month, city or genre.'}</p><div class="row">${F.q && !FAILED ? '<button class="btn sm ghost" type="button" data-clearq>Clear search</button>' : '<button class="btn sm ghost" type="button" data-clear>Clear filters</button>'}</div>`;
 }
 
 /* ---------- for you ---------- */
@@ -357,7 +359,7 @@ function renderForYou() {
   const r = myGigs(), T = tasteCtx(), n = P.artists.length;
   const one = n === 1 ? P.artists[0].name : '';
   const sum = !n ? `Here’s what fits your taste in ${r.city}.` : r.on.size ? `${one || `${r.on.size} of your ${n} artists`} ${one || r.on.size === 1 ? 'has' : 'have'} concerts in Europe in the next 12 months.${r.inCountry ? ` ${r.inCountry === 1 ? 'One of those concerts is' : fmtN(r.inCountry) + ' of those concerts are'} in ${COUNTRY[r.cc] || r.cc}.` : ''}` : one ? `${one} has no concerts in our list yet.` : `None of your ${n} artists have concerts in our list yet.`;
-  const avs = P.artists.slice(0, 12).map(a => `<figure class="${r.on.has(norm(a.name)) ? 'tour' : ''}">${a.img ? `<img src="${esc(a.img)}" alt="" loading="lazy" width="60" height="60">` : `<i>${esc(initials(a.name))}</i>`}<figcaption>${esc(a.name)}</figcaption></figure>`).join('');
+  const avs = P.artists.slice(0, 12).map(a => `<figure class="${r.on.has(norm(a.name)) ? 'tour' : ''}"><img src="${a.img ? esc(a.img) : stagePic(a)}" alt="" loading="lazy" width="60" height="60"><figcaption>${esc(a.name)}</figcaption></figure>`).join('');
   box.innerHTML = `<h1 class="screen-title">Your tour map</h1><p class="summary">${esc(sum)}</p>${avs ? `<div class="avs">${avs}</div>` : ''}
     ${r.mine.length ? `<div class="mapbox" style="margin-top:18px"><canvas id="fyMap" role="img" aria-label="Map of Europe showing the cities where your artists play"></canvas></div><div class="sec-head"><h2>Your artists on tour</h2></div><div id="fyTour">${r.groups.map(g => gigRow(g.first, T, {year: true, label: g.first._a === g.key ? `You listen to ${g.first.artist}` : `${g.name} is playing`}) + (g.n > 1 ? `<a class="link more" href="#gigs" data-q="${esc(g.name)}" data-exact>All ${fmtN(g.n)} ${esc(g.name)} concerts</a>` : '')).join('')}</div>` : ''}
     ${r.more.length ? `<div class="sec-head"><h2>More in your taste in ${esc(r.city)}</h2></div>${r.more.map(e => gigRow(e, T, {year: true})).join('')}` : ''}
@@ -369,6 +371,7 @@ function renderForYou() {
 /* ---------- messages ---------- */
 const thread = id => P.threads.find(t => t.id === id);
 /* Every night with a confirmed plan, soonest first: the active one and those kept in P.past. */
+const isOver = c => (c.end || c.date) < todayISO();
 const allNights = () => [...(P.plan && P.match && P.pc ? [{pc: P.pc, match: P.match, plan: P.plan, review: P.review || null, live: true}] : []), ...P.past].sort((a, b) => a.pc.date.localeCompare(b.pc.date));
 const tidOf = (m, cid) => m.id === 'dani' && thread('dani') ? 'dani' : 'm-' + cid + '-' + m.id;
 const threadIdFor = m => tidOf(m, P.pc ? P.pc.id : 'x');
@@ -398,7 +401,7 @@ function msgHTML(m, t) {
 }
 function renderThread(id) {
   const t = thread(id); if (!t) return;
-  $('#barTitle').innerHTML = `${t.kind === 'crew' ? crewAv : av(t)}<span>${esc(t.name)}</span>`;
+  $('#barTitle').innerHTML = `${t.kind === 'crew' ? crewAv : av(t)}<span>${esc(t.name)}</span>`; $('#threadH').textContent = t.kind === 'crew' ? 'Messages from CREW' : 'Chat with ' + t.name;
   $('#threadBody').innerHTML = t.msgs.map(m => msgHTML(m, t)).join('');
   { const vm = t.msgs.find(m => m.type === 'voice'); if (vm) { curV = VOICES[vm.v] || VOICES.dani; if (!audio.src.endsWith(curV.src)) audio.src = curV.src; } }
   if (t.unread) { t.unread = 0; save(); badge(); }
@@ -461,7 +464,7 @@ function inviteConcert() {
   const val = e => (e._a && T.mine.has(e._a) ? 8 : 0) + (e.genre !== 'Other' && T.genres.has(e.genre) ? 4 : 0) + (2 - prom(e)) * 3 - Math.abs(new Date(e.date + 'T12:00:00') - mid) / day / 10;
   const pool = EVENTS.filter(e => !e.titleOnly && inWin(e)), best = (f, v = val) => pool.filter(f).sort((a, b) => v(b) - v(a))[0];
   const here = CITIES[city + '|' + cc], far = e => { const p = CITIES[e.city + '|' + e.country]; return here && p ? km(here, p) : 2500; };
-  const c = best(e => e.city === city) || best(e => e.country === cc) || best(() => true, e => val(e) - far(e) / 120);
+  const c = best(e => e.city === city) || best(e => e.country === cc) || best(() => true, e => val(e) - far(e) / 50);
   return c ? {c, timed: true} : {c: P.pc, timed: false};
 }
 async function deliverInvite() {
@@ -473,7 +476,7 @@ async function deliverInvite() {
   const opening = spoken ? [{who: 'them', type: 'voice', v: dani.vid}] : [{who: 'them', t: 'I’m outside the venue!'}, {who: 'them', t: found.timed ? 'I know it’s in three weeks. I wanted to be first.' : 'I know it’s early. I wanted to be first.'}, {who: 'them', t: 'Is that normal? I think it’s normal.'}];
   if (c.city && c.city !== myCity()) opening.push({who: 'them', t: `It’s in ${c.city}. I’ve already checked the trains.`});
   P.invite = {state: 'sent', cid: c.id, c, dani, timed: found.timed};
-  P.threads.push({id: 'dani', kind: 'invite', pid: 'dani', name: dani.name, cid: c.id, artist: c.artist, venue: c.venue || '', c, p: Object.assign({}, dani, {pct}), ts: Date.now(), unread: 1, msgs: [{who: 'sys', t: `Preview: ${dani.name} is an example profile. Real invites open with sign-ups.`}, ...opening, {who: 'them', type: 'invite', pct}]});
+  P.threads.push({id: 'dani', kind: 'invite', pid: 'dani', name: dani.name, cid: c.id, artist: c.artist, venue: c.venue || '', c, p: Object.assign({}, dani, {pct}), ts: Date.now(), unread: 1, msgs: [{who: 'sys', t: `Preview: ${dani.name} is an example profile. Real invites start when CREW opens in your city.`}, ...opening, {who: 'them', type: 'invite', pct}]});
   save(); log('invite_received', {c: c.id, a: c.artist}); badge(true);
   if (cur === 'messages') renderInbox();
   if (cur === 'match') renderMatch();
@@ -537,6 +540,7 @@ function renderSugg() {
   const raw = $('#artistIn').value.trim();
   const extra = q && !names.some(n => norm(n) === q) && !have.has(q) ? `<button type="button" data-add="${esc(raw)}">Add “${esc(raw)}”</button>` : '';
   $('#sugg').innerHTML = names.map(n => `<button type="button" data-add="${esc(n)}">+ ${esc(n)}</button>`).join('') + extra;
+  if (!q && names[0] && (ARTISTS.get(norm(names[0])) || {}).n) $('#artistIn').placeholder = 'Type an artist, e.g. ' + names[0];
 }
 $('#artistIn').addEventListener('input', renderSugg);
 $('#artistIn').addEventListener('keydown', e => { if (e.key !== 'Enter') return; e.preventDefault(); const v = $('#artistIn').value.trim(); if (!v) return; const hit = ARTISTS.get(norm(v)); addArtist(hit ? hit.name : v, 'picked'); $('#artistIn').value = ''; renderMusic(); });
@@ -579,27 +583,31 @@ function sayHi(id, pct) {
   const c = P.pc, m = crewFor(c).find(x => x.id === id); if (!m) return;
   if (id === 'dani' && P.invite && P.invite.state === 'sent') { go('thread/dani'); return; }
   const tid = threadIdFor(m);
-  if (!thread(tid)) { P.threads.push({id: tid, kind: 'match', pid: m.id, name: m.name, cid: c.id, artist: c.artist, venue: c.venue || '', c: pick(c), p: Object.assign({}, m, {pct}), ts: Date.now(), unread: 0, msgs: [{who: 'sys', t: `Preview chat: ${m.name} is an example profile. Real matches open with sign-ups.`}, {who: 'sys', t: 'Be kind, meet in public, and tell a friend your plans.'}]}); log('chat_start', {m: id, pct, meet: P.meet}); }
+  if (!thread(tid)) { P.threads.push({id: tid, kind: 'match', pid: m.id, name: m.name, cid: c.id, artist: c.artist, venue: c.venue || '', c: pick(c), p: Object.assign({}, m, {pct}), ts: Date.now(), unread: 0, msgs: [{who: 'sys', t: `Preview chat: ${m.name} is an example profile. Real matches start when CREW opens in your city.`}, {who: 'sys', t: 'Be kind, meet in public, and tell a friend your plans.'}]}); log('chat_start', {m: id, pct, meet: P.meet}); }
   save(); go('thread/' + tid);
 }
 function passHTML(n) {
   const c = n.pc, f = fmt(c.date), m = n.match;
-  return `<div class="pass"><img src="${photo(c)}" alt="" loading="lazy" width="960" height="600"><div class="pb"><span class="when">${esc(f.longY)}${c.time ? ', ' + esc(c.time) : ''}</span><h3>${esc(c.artist)}</h3><div class="fold"></div><dl class="kv"><div><dt>Venue</dt><dd>${esc(place(c))}</dd></div><div><dt>With</dt><dd>${esc(m.name)}, ${m.pct}% match</dd></div><div><dt>Meet</dt><dd>${esc(n.plan.point)}</dd></div><div><dt>When</dt><dd>${esc(n.plan.time)}</dd></div></dl></div></div>`;
+  return `<div class="pass"><img src="${photo(c)}" alt="" loading="lazy" width="960" height="600"><div class="pb"><span class="when">${esc(c.end ? f.long + ' to ' + fmt(c.end).longY : f.longY)}${c.time && !c.end ? ', ' + esc(c.time) : ''}</span><h3>${esc(c.artist)}</h3><div class="fold"></div><dl class="kv"><div><dt>Venue</dt><dd>${esc(place(c))}</dd></div><div><dt>With</dt><dd>${esc(m.name)}, ${m.pct}% match</dd></div><div><dt>Meet</dt><dd>${esc(n.plan.point)}</dd></div><div><dt>When</dt><dd>${esc(n.plan.time)}</dd></div></dl></div></div>`;
 }
 /* The reminder is real: a calendar file for the night, with an alert the day before, that the phone's own calendar opens. */
 const icsText = v => String(v || '').replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/([,;])/g, '\\$1');
+const daysTo = c => Math.round((new Date(c.date + 'T12:00:00') - new Date(todayISO() + 'T12:00:00')) / 864e5);
+const timed = c => !c.end && /^\d{1,2}:\d{2}/.test(c.time || '');
+const alertText = c => daysTo(c) >= 1 ? 'an alert the day before' : timed(c) ? 'an alert two hours before' : '';
 function icsFor(n) {
   const c = n.pc, m = n.match, ymd = d => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`, hm = d => `${pad(d.getHours())}${pad(d.getMinutes())}00`;
-  const tm = /^(\d{1,2}):(\d{2})/.exec(c.time || ''), allDay = !tm || !!c.end;
+  const tm = /^(\d{1,2}):(\d{2})/.exec(c.time || ''), allDay = !timed(c), soon = daysTo(c) < 1;
   let start, end, alarm;
-  if (allDay) { const a = new Date(c.date + 'T12:00:00'), b = new Date((c.end || c.date) + 'T12:00:00'); b.setDate(b.getDate() + 1); start = ';VALUE=DATE:' + ymd(a); end = ';VALUE=DATE:' + ymd(b); alarm = '-PT12H'; }   // noon the day before
-  else { const a = new Date(`${c.date}T${pad(+tm[1])}:${tm[2]}:00`), b = new Date(a.getTime() + 3 * 36e5); start = `:${ymd(a)}T${hm(a)}`; end = `:${ymd(b)}T${hm(b)}`; alarm = '-P1D'; }
+  if (allDay) { const a = new Date(c.date + 'T12:00:00'), b = new Date((c.end || c.date) + 'T12:00:00'); b.setDate(b.getDate() + 1); start = ';VALUE=DATE:' + ymd(a); end = ';VALUE=DATE:' + ymd(b); alarm = soon ? '' : '-PT12H'; }   // noon the day before
+  else { const a = new Date(`${c.date}T${pad(+tm[1])}:${tm[2]}:00`), b = new Date(a.getTime() + 3 * 36e5); start = `:${ymd(a)}T${hm(a)}`; end = `:${ymd(b)}T${hm(b)}`; alarm = soon ? '-PT2H' : '-P1D'; }
   const title = `${c.artist} with ${m.name}`, lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//CREW//Concert crew//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT',
     `UID:crew-${String(c.id).replace(/[^A-Za-z0-9]/g, '')}-${session}@crew`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '')}`, `DTSTART${start}`, `DTEND${end}`,
     `SUMMARY:${icsText(title)}`, `LOCATION:${icsText([c.venue, c.city, COUNTRY[c.country]].filter(Boolean).join(', '))}`,
     `DESCRIPTION:${icsText(`Meet ${m.name}: ${n.plan.point}, ${n.plan.time.charAt(0).toLowerCase() + n.plan.time.slice(1)}.\nMeet in public and tell a friend your plans.\nPlanned with CREW.`)}`,
-    'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsText('Tomorrow: ' + title)}`, `TRIGGER:${alarm}`, 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'];
-  return lines.map(l => { const out = []; while (l.length > 70) { out.push(l.slice(0, 70)); l = ' ' + l.slice(70); } out.push(l); return out.join('\r\n'); }).join('\r\n') + '\r\n';
+    ...(alarm ? ['BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsText((soon ? 'Tonight: ' : 'Tomorrow: ') + title)}`, `TRIGGER:${alarm}`, 'END:VALARM'] : []), 'END:VEVENT', 'END:VCALENDAR'];
+  const enc = new TextEncoder(), fold = l => { const out = []; let cur = ''; for (const ch of l) { if (enc.encode(cur + ch).length > 73) { out.push(cur); cur = ' ' + ch; } else cur += ch; } out.push(cur); return out.join('\r\n'); };   // at most 75 bytes a line
+  return lines.map(fold).join('\r\n') + '\r\n';
 }
 function addToCalendar(cid, btn) {
   const n = allNights().find(x => x.pc.id === cid); if (!n) return;
@@ -607,16 +615,17 @@ function addToCalendar(cid, btn) {
   a.href = url; a.download = `crew-${norm(n.pc.artist).replace(/ /g, '-').slice(0, 40) || 'concert'}.ics`; a.rel = 'noopener'; a.hidden = true;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
   log('calendar_add', {c: cid});
-  const row = btn && btn.closest('.row'), note = row ? row.nextElementSibling : $('#pass .calnote'); if (note && note.classList.contains('calnote')) note.textContent = 'Open the file to save the night in your calendar. It alerts you the day before.';
+  const row = btn && btn.closest('.row'), note = row ? row.nextElementSibling : $('#pass .calnote'), al = alertText(n.pc);
+  if (note && note.classList.contains('calnote')) note.textContent = 'Open the file to save the night in your calendar.' + (al ? ` You’ll get ${al}.` : '');
 }
 const calBtn = n => `<button class="btn sm ghost" type="button" data-cal="${esc(n.pc.id)}">Add to calendar</button>`;
 function renderPlan() {
   const c = P.pc, m = P.match;
-  $('#planCrumb').textContent = `${c.artist} with ${m.name}, ${fmt(c.date).longY}`;
+  $('#planCrumb').textContent = `${c.artist} with ${m.name}, ${fmt(c.date).longY}`; $('#planTitle').textContent = P.plan ? 'It’s a plan' : 'Plan the night';
   $('#planForm').hidden = !!P.plan; $('#confirmPlan').hidden = !!P.plan; $('#toNights').hidden = !P.plan; $('#planCal').hidden = !P.plan; $('#planCal').dataset.cal = c.id; $('#reminder').hidden = !P.plan;
   $('#planStatus').textContent = P.plan ? `${m.name} confirmed too. You’re going together.` : ''; $('#planStatus').classList.toggle('ok', !!P.plan);
   if (!P.plan) return;
-  $('#pass').innerHTML = passHTML({pc: P.pc, match: P.match, plan: P.plan}) + '<p class="fine calnote">Add it to your phone’s calendar and you’ll get an alert the day before.</p>';
+  { const al = alertText(c); $('#pass').innerHTML = passHTML({pc: P.pc, match: P.match, plan: P.plan}) + `<p class="fine calnote">Add it to your phone’s calendar${al ? ' and you’ll get ' + al : ''}.</p>`; }
   $('#warmNote').textContent = `Play ${c.artist} on the way and send it to ${m.name}.`;
   const mineA = P.artists.find(a => norm(a.name) === norm(c.artist)), sp = c.sp || (mineA && mineA.link && (mineA.link.match(/artist\/([A-Za-z0-9]{22})/) || [])[1]);
   $('#warmup').innerHTML = sp && !c.titleOnly ? `<iframe title="${esc(c.artist)} on Spotify" src="https://open.spotify.com/embed/artist/${esc(sp)}?theme=0" height="152" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>` : `<a class="btn sm ghost" href="https://open.spotify.com/search/${encodeURIComponent(c.artist)}" target="_blank" rel="noopener">Listen on Spotify</a>`;
@@ -627,20 +636,22 @@ $('#confirmPlan').addEventListener('click', () => {
   setTimeout(() => { P.plan = plan; save(); btn.disabled = false; log('plan_confirm', {c: P.pc.id, a: P.pc.artist}); if (cur === 'plan') renderPlan(); }, 1100);
 });
 function renderNights() {
-  const box = $('#nightsBody'), nights = allNights(), today = todayISO();
+  const box = $('#nightsBody'), nights = allNights();
   if (!nights.length) { box.innerHTML = `<div class="empty"><h3>No nights planned yet</h3><p>Pick a concert, find your crew and confirm a plan. Your pass will be here.</p><div class="row"><a class="btn sm" href="#gigs">Find a concert</a></div></div>`; return; }
   box.innerHTML = nights.map(n => {
-    const before = (n.pc.end || n.pc.date) > today, done = n.review && !n.review.trial, link = '#review/' + encodeURIComponent(n.pc.id);
-    const review = done ? '<span class="status ok" style="margin:0;align-self:center">Review saved. Thank you.</span>' : `<a class="btn sm ghost" href="${esc(link)}">${before ? (n.review ? 'Try the review again' : 'Try the review') : 'How was the night?'}</a>`;
-    return passHTML(n) + `<div class="row"><a class="btn sm" href="#thread/${esc(tidOf(n.match, n.pc.id))}">Message ${esc(n.match.name)}</a>${before ? calBtn(n) : ''}${review}</div><p class="fine calnote"></p>`;
+    const over = isOver(n.pc), done = n.review && !n.review.trial, link = '#review/' + encodeURIComponent(n.pc.id);
+    const review = done ? '<p class="status ok wide">Review saved. Thank you.</p>' : `<a class="btn sm ghost${over ? '' : ' wide'}" href="${esc(link)}">${over ? 'How was the night?' : n.review ? 'Try the review again' : 'Try the review'}</a>`;
+    return passHTML(n) + `<div class="row duo"><a class="btn sm" href="#thread/${esc(tidOf(n.match, n.pc.id))}">Message ${esc(n.match.name)}</a>${over ? '' : calBtn(n)}${review}</div><p class="fine calnote"></p>`;
   }).join('');
 }
 const rv = {went: null, comfort: null, music: null, again: null};
 const revNight = () => { const all = allNights(); return all.find(n => n.pc.id === curParam) || all.find(n => n.live) || null; };
+let rvFor = null;
 function renderReview() {
   const n = revNight();
+  if (rvFor !== n.pc.id) { Object.assign(rv, {went: null, comfort: null, music: null, again: null}); $('#rText').value = ''; $('#eReview').textContent = ''; rvFor = n.pc.id; }   // answers belong to one night
   $('#revCrumb').textContent = `${n.pc.artist} with ${n.match.name}`;
-  $('#revNote').hidden = (n.pc.end || n.pc.date) <= todayISO();
+  $('#revNote').hidden = isOver(n.pc);
   const chip = (id, key, opts) => { $(id).innerHTML = opts.map(([v, l]) => `<button class="chip" type="button" data-rk="${key}" data-rv="${v}" aria-pressed="${String(rv[key]) === String(v)}">${l}</button>`).join(''); };
   chip('#rWent', 'went', [['yes', 'Yes'], ['no', 'No']]); chip('#rAgain', 'again', [['yes', 'Yes'], ['maybe', 'Maybe'], ['no', 'No']]);
   chip('#rComfort', 'comfort', [1, 2, 3, 4, 5].map(n => [n, n])); chip('#rMusic', 'music', [1, 2, 3, 4, 5].map(n => [n, n]));
@@ -649,11 +660,11 @@ let lastReview = null;
 $('#sendReview').addEventListener('click', () => {
   const n = revNight(); if (!n) return;
   if (!rv.went || !rv.comfort || !rv.music || !rv.again) { $('#eReview').textContent = 'Answer the four questions to save your review'; return; }
-  const trial = (n.pc.end || n.pc.date) > todayISO(), review = Object.assign({}, rv, {text: $('#rText').value.trim(), trial});
+  const trial = !isOver(n.pc), review = Object.assign({}, rv, {text: $('#rText').value.trim(), trial});
   $('#eReview').textContent = ''; if (n.live) P.review = review; else n.review = review; save();
   log('review', {went: rv.went, comfort: +rv.comfort, music: +rv.music, again: rv.again, trial});
   lastReview = {trial, artist: n.pc.artist};
-  Object.assign(rv, {went: null, comfort: null, music: null, again: null}); $('#rText').value = ''; go('thanks');
+  rvFor = null; go('thanks');
 });
 function renderThanks() {
   const t = lastReview && lastReview.trial;
@@ -738,19 +749,19 @@ function renderTeam() {
   const s = stats(), base = Math.max(s.visits, 1), pc = n => Math.round(n / base * 100);
   $('#funnel').innerHTML = ROWS(s).map(([l, n]) => `<div class="fr"><span>${l}</span><span class="v">${n} (${pc(n)}%)</span><span class="bx"><i style="width:${Math.min(100, pc(n))}%"></i></span></div>`).join('');
   const earlier = new Set(store.get(KEY_EV, []).filter(e => e.v && e.v !== VERSION).map(e => e.s)).size;
-  $('#teamNote').textContent = earlier ? `Includes ${plural(earlier, 'tester', 'testers')} from the earlier version of the app.` : '';
+  $('#teamNote').textContent = earlier ? `Includes ${plural(earlier, 'visitor', 'visitors')} from the earlier version of the app.` : '';
   $('#conv').textContent = pc(s.reg) + '%'; $('#spotKpi').textContent = `${s.spotTap} of ${s.visits}`; $('#comfortKpi').textContent = s.comfort === '–' ? '–' : s.comfort + ' / 5';
   $('#perConcert').innerHTML = s.per.length ? s.per.map(x => `<tr><td>${esc(x.a)}</td><td>${x.taps}</td><td>${x.regs.size}</td></tr>`).join('') : '<tr><td colspan="3">No taps yet.</td></tr>';
 }
 $('#newTester').addEventListener('click', () => { newSession(); P = blank(); save(); spotNote = null; badge(); go('home'); });
 $('#copy').addEventListener('click', async () => {
-  const s = stats(), txt = `CREW ${VERSION} test results\n` + ROWS(s).map(([l, n]) => `${l}: ${n}`).join('\n') + `\nAverage comfort: ${s.comfort}, average music match: ${s.music}\nForm errors: ${s.errors}\nPer concert: ${s.per.map(x => `${x.a} ${x.taps} taps/${x.regs.size} sign-ups`).join('; ')}`;
+  const s = stats(), txt = `CREW ${VERSION} early-access results\n` + ROWS(s).map(([l, n]) => `${l}: ${n}`).join('\n') + `\nAverage comfort: ${s.comfort}, average music match: ${s.music}\nForm errors: ${s.errors}\nPer concert: ${s.per.map(x => `${x.a} ${x.taps} taps/${x.regs.size} sign-ups`).join('; ')}`;
   try { await navigator.clipboard.writeText(txt); $('#teamMsg').textContent = 'Results copied.'; } catch (e) { $('#teamMsg').textContent = txt; }
 });
 let armed = false;
 $('#reset').addEventListener('click', () => {
-  if (!armed) { armed = true; $('#reset').textContent = 'Tap again to delete all test data'; setTimeout(() => { armed = false; $('#reset').textContent = 'Reset test data'; }, 4000); return; }
-  store.set(KEY_EV, []); newSession(); P = blank(); save(); armed = false; $('#reset').textContent = 'Reset test data'; $('#teamMsg').textContent = 'Test data cleared.'; badge(); renderTeam();
+  if (!armed) { armed = true; $('#reset').textContent = 'Tap again to delete all results'; setTimeout(() => { armed = false; $('#reset').textContent = 'Reset results'; }, 4000); return; }
+  store.set(KEY_EV, []); newSession(); P = blank(); save(); armed = false; $('#reset').textContent = 'Reset results'; $('#teamMsg').textContent = 'Results cleared.'; badge(); renderTeam();
 });
 
 /* ---------- routing ---------- */
@@ -798,7 +809,7 @@ function route() {
   if (n === 'home' || n === 'gigs') once('visit');
   (RENDER[n] || (() => {}))();
   /* Keyboard and screen-reader users land on the new screen's heading instead of being left at the top of the page. */
-  if (!first && !same && $('#sheet').hidden) { const h = $('h1', v) || v; h.setAttribute('tabindex', '-1'); h.focus({preventScroll: true}); }
+  if (!first && !same && !(history.state && history.state.sheet)) { const h = $('h1', v) || v; h.setAttribute('tabindex', '-1'); h.focus({preventScroll: true}); }
   if (pendingScroll) { const t = document.getElementById(pendingScroll); pendingScroll = null; if (t) { t.scrollIntoView(); return; } }
   if (!same && n !== 'thread') window.scrollTo(0, 0);
 }
@@ -816,13 +827,14 @@ let rT = null; window.addEventListener('resize', () => { clearTimeout(rT); rT = 
 document.addEventListener('click', e => {
   const sc = e.target.closest('[data-scroll]'); if (sc) pendingScroll = sc.dataset.scroll;
   const sb = e.target.closest('.search'); if (sb && !e.target.closest('input,button')) $('input', sb).focus();
-  const ql = e.target.closest('[data-q]'); if (ql) { setQuery(''); setQuery(ql.dataset.q, 'exact' in ql.dataset ? 'exact' : 'name'); return; }
+  const ql = e.target.closest('[data-q]'); if (ql) { setQuery(''); setQuery(ql.dataset.q, 'exact' in ql.dataset ? 'exact' : ''); return; }
   const t = e.target.closest('button'); if (!t) return;
   const d = t.dataset;
   if (d.gig) openSheet(d.gig);
   else if (d.city) { const [c, cc] = d.city.split('|'); Object.assign(F, {cc, city: c, q: '', qMode: '', prev: null, mine: false, n: 30}); go('gigs'); }
   else if (d.genre) { F.genre = d.genre; F.n = 30; log('filter', {g: F.genre}); renderGigs(); }
   else if ('mine' in d) { F.mine = !F.mine; F.n = 30; renderGigs(); }
+  else if ('clearq' in d) { $('#fQ').value = ''; setQuery(''); renderGigs(); }
   else if ('clear' in d) { Object.assign(F, {cc: '', city: '', month: '', genre: 'All', q: '', qMode: '', prev: null, mine: false, n: 30}); renderGigs(); }
   else if (t.id === 'gigMore') { F.n += 30; renderGigs(); }
   else if (d.add) { addArtist(d.add, 'picked'); $('#artistIn').value = ''; renderMusic(); }
@@ -842,7 +854,8 @@ document.addEventListener('click', e => {
   else if (t.id === 'banner') { hideBanner(); go(t.dataset.href); }
 });
 $('#sheetGo').addEventListener('click', e => { e.preventDefault(); if (!sheetEvent) return; choose(sheetEvent); hideSheet(); const to = P.registered ? 'match' : 'join';
-  if (history.state && history.state.sheet) { replacing = true; setTimeout(() => { replacing = false; }, 600); location.replace('#' + to); } else go(to); });
+  /* The next screen takes the sheet's place in the history. Safari keeps the entry's state when only the hash is replaced, so the sheet marker is cleared first: otherwise coming back to that screen would reopen the sheet. */
+  if (history.state && history.state.sheet) { try { history.replaceState({i: history.state.i}, ''); } catch (err) {} replacing = true; setTimeout(() => { replacing = false; }, 600); location.replace('#' + to); } else go(to); });
 window.addEventListener('popstate', ev => { const s = ev.state || {}; if (typeof s.i === 'number') hIdx = s.i; if (!s.sheet) hideSheet(); else if ($('#sheet').hidden) openSheet(s.sheet, true); });
 $('#backdrop').addEventListener('click', closeSheet);
 document.addEventListener('keydown', e => {
@@ -862,8 +875,8 @@ $('#msgIn').addEventListener('focus', () => setTimeout(() => window.scrollTo(0, 
 $('#fQ').addEventListener('input', () => { clearTimeout(heroT); heroT = setTimeout(() => { setQuery($('#fQ').value.trim()); const pos = document.activeElement === $('#fQ'); renderGigs(); if (pos) $('#fQ').focus(); }, 160); });
 $('#fClear').addEventListener('click', () => { $('#fQ').value = ''; setQuery(''); renderGigs(); $('#fQ').focus(); });
 $('#gRetry').addEventListener('click', () => { dataP = null; FAILED = false; renderGigs(); loadData(); });
-$('#fCountry').addEventListener('change', e => { F.cc = e.target.value; F.city = ''; F.n = 30; renderGigs(); });
-$('#fCity').addEventListener('change', e => { const [c, cc] = e.target.value.split('|'); F.city = c || ''; if (cc) F.cc = cc; F.n = 30; renderGigs(); });
+$('#fCountry').addEventListener('change', e => { F.cc = e.target.value; F.city = ''; F.prev = null; F.n = 30; renderGigs(); });
+$('#fCity').addEventListener('change', e => { const [c, cc] = e.target.value.split('|'); F.city = c || ''; if (cc) F.cc = cc; F.prev = null; F.n = 30; renderGigs(); });
 $('#fMonth').addEventListener('change', e => { F.month = e.target.value; F.n = 30; renderGigs(); });
 mapTap($('#homeMap'), k => { const [c, cc] = k.split('|'); Object.assign(F, {cc, city: c, q: '', qMode: '', prev: null, mine: false, n: 30}); go('gigs'); });
 
