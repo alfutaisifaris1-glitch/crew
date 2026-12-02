@@ -4,7 +4,8 @@ import json, os
 from PIL import Image, ImageDraw
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 src = open(os.path.join(ROOT, 'src/app.src.js'), encoding='utf-8').read()
-mask = json.load(open(os.path.join(ROOT, 'europe_mask.json'))); voice = json.load(open(os.path.join(ROOT, 'audio/invite.json')))
+mask = json.load(open(os.path.join(ROOT, 'europe_mask.json')))
+voice = {k: dict(json.load(open(os.path.join(ROOT, 'audio', f + '.json'))), src='audio/' + f + '.mp3') for k, f in (('dani', 'invite'), ('lucia', 'invite-lucia'))}
 assert src.count('__MASK__') == 1 and src.count('__VOICE__') == 1
 open(os.path.join(ROOT, 'app.js'), 'w', encoding='utf-8').write(src.replace('__MASK__', json.dumps(mask, separators=(',', ':'))).replace('__VOICE__', json.dumps(voice, separators=(',', ':'))))
 def icon(size, pad=0.2, path=None):
@@ -18,7 +19,7 @@ json.dump({"name": "CREW", "short_name": "CREW", "description": "Find your conce
            "icons": [{"src": "img/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "img/icon-512.png", "sizes": "512x512", "type": "image/png"}, {"src": "img/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]},
           open(os.path.join(ROOT, 'manifest.webmanifest'), 'w'), indent=1)
 open(os.path.join(ROOT, 'sw.js'), 'w').write("""/* CREW service worker: network first, cache as a fallback, same-origin GET only. */
-const C = 'crew-v3-1';
+const C = 'crew-v3-2';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil((async () => { for (const k of await caches.keys()) if (k !== C) await caches.delete(k); await self.clients.claim(); })()));
 self.addEventListener('fetch', e => {

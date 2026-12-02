@@ -3,8 +3,8 @@
 'use strict';
 const VERSION = 'v3';
 const MASK = {"lon0":-11.5,"lon1":41.0,"lat0":34.5,"lat1":66.5,"cols":84,"rows":85,"bits":"AAAAAAH/////D+AAAAAAP/////gYAAAAAAH/////wBAAAAAAP//D//wDAAAAAAP/+B//wDAAAAAAf/+B//1hAAAAAA//8D//xxAAAAAA//+H//w/AAAAAB//8H//8fAAAAADf/8P//+fAAAAAL//4f////AAAAAM//w/////AAAAAf//D/////AAAAB///B/////AAAAB//+D/////AAAAH//8B/////AQAAH//8D/////AAAAP//8B/////AAAAP//8B/////AAAAA//8B/////AAAAP//8B/////AAAAH//+D/7///AACAP///IeB///AAAAD///gQBf//AAAAH///ABH///AAIAD+//AP////AAQAH8/+Av////AAQAH4/4Af////ADgADwf4Bj////ATAAAAf4AH////An4AAAf4An////AP4AACP5Bn////AH4AAOP5D/////APwAAOHwD/////ADwAAfPwD/////AF4AAeWAD/////AF8AAM+AD/////Ap8AAPwAD/////B7cAANwAP/////B4eAAEEHP/////P4PAAHcf//////HwPAAP+///////H5fgC/////////H5/gH/////////Hw/4P/////////Hw/4f/////////PD/wf/////////AAPg//////////AA/z//////////ABqH//////////ACgH//////////AAAP//////////AAEf//////////AAD///////////AAz///////////AB////////////AB////////////AAP///////////AAH//////////HAAH////////z8fAAB////////iwPAAB///7////BwfAAB///y////B//AAD///x///+A4/AAD//3wf//8AAPAAD//h4f//8AAHB+j/eB8H//8AADD//+AB+D//4AAAD//+AM+A//4AAAD///AMfAf/4AAAD//+AAPwP/4D8AB//4AAB4P//n/AD//wAcB+fwx///D//gAMA5Po////D//BAMAIPg////H//AAMAMHw////H//gAAAIHgf///D//AAAAIBY////D/+AAAPgHgP///D/8AAADgBgP///APwBz/AgAgHn//AEAf/+AAAABjj/AEB///AAAAAAD/AGz///AAAPABj/AP////AAAAADD/A="};
-const VOICE = {"duration":11.26,"peaks":[0.87,0.73,0.47,0.65,0.31,0.66,0.93,0.63,0.71,1,0.51,0.33,0.81,0.8,0.8,0.5,0.08,0.08,0.81,0.49,0.73,0.85,0.21,0.08,0.79,0.55,0.89,0.33,0.08,0.83,0.08,0.82,0.8,0.86,0.84,0.46,0.08,0.53,0.85,0.61,0.82,0.51,0.08,0.62,0.77,0.92,0.62,0.08]};
-const TRANSCRIPT = 'I’m outside the venue! I know it’s in three weeks! I wanted to be first! Wait, is that normal? I think it’s normal. Wait, I swear I’m normal! Wait, anyways, I’ll see you then!';
+const VOICES = {"dani":{"duration":11.26,"peaks":[0.87,0.73,0.47,0.65,0.31,0.66,0.93,0.63,0.71,1,0.51,0.33,0.81,0.8,0.8,0.5,0.08,0.08,0.81,0.49,0.73,0.85,0.21,0.08,0.79,0.55,0.89,0.33,0.08,0.83,0.08,0.82,0.8,0.86,0.84,0.46,0.08,0.53,0.85,0.61,0.82,0.51,0.08,0.62,0.77,0.92,0.62,0.08],"src":"audio/invite.mp3"},"lucia":{"duration":11.21,"peaks":[0.82,0.87,0.83,0.87,0.76,0.22,0.08,0.95,1.0,0.6,0.7,0.73,0.86,0.25,0.08,0.63,0.97,0.59,0.72,0.86,0.09,0.08,0.93,0.69,0.92,0.85,0.67,0.08,0.58,0.77,0.87,0.76,0.19,0.12,0.97,0.61,0.81,0.9,0.56,0.32,0.08,0.96,0.61,0.89,0.43,0.68,0.81,0.45],"src":"audio/invite-lucia.mp3"}};   // one voice note per inviter: {dani, lucia}, each {duration, peaks, src}
+const TRANSCRIPT ='I’m outside the venue! I know it’s in three weeks! I wanted to be first! Wait, is that normal? I think it’s normal. Wait, I swear I’m normal! Wait, anyways, I’ll see you then!';
 const SPOTIFY_CLIENT_ID = 'b3e6c03778b0402d920dd3ee2b1a4d1d';
 const SPOTIFY_SCOPES = 'user-top-read user-read-recently-played';
 const PREVIEW = /\/next\/(index\.html)?$/.test(location.pathname);   // a preview copy published under /next/
@@ -19,7 +19,7 @@ const pad = n => String(n).padStart(2, '0');
 const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
 const fmtN = n => Number(n).toLocaleString('en-GB');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const fmt = iso => { const d = new Date(iso + 'T12:00:00'), yr = d.getFullYear() === new Date().getFullYear() ? '' : ' ' + d.getFullYear(); return { d: d.getDate(), mon: d.toLocaleString('en-GB', {month: 'short'}), wd: d.toLocaleString('en-GB', {weekday: 'short'}), long: d.toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'}), longY: d.toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'}) + yr, my: d.toLocaleDateString('en-GB', {month: 'long', year: 'numeric'}), mony: d.toLocaleDateString('en-GB', {month: 'short', year: 'numeric'}), before: new Date(d.getTime() - 864e5).toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'}) }; };
+const fmt = iso => { const d = new Date(iso + 'T12:00:00'), yr = d.getFullYear() === new Date().getFullYear() ? '' : ' ' + d.getFullYear(); return { d: d.getDate(), mon: d.toLocaleString('en-GB', {month: 'short'}).slice(0, 3), yy: yr ? ' ’' + String(d.getFullYear()).slice(2) : '', wd: d.toLocaleString('en-GB', {weekday: 'short'}), long: d.toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'}), longY: d.toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'}) + yr, my: d.toLocaleDateString('en-GB', {month: 'long', year: 'numeric'}), mony: d.toLocaleDateString('en-GB', {month: 'short', year: 'numeric'}), before: new Date(d.getTime() - 864e5).toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'}) }; };
 const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 const rng = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const mmss = s => `${Math.floor(s / 60)}:${pad(Math.max(0, Math.round(s)) % 60)}`;
@@ -28,11 +28,10 @@ const plural = (n, one, many) => `${fmtN(n)} ${n === 1 ? one : many}`;
 /* ---------- static data ---------- */
 const GENRES = ['Indie', 'Rock', 'Pop', 'Urban & Latin', 'Electronic', 'Hip-hop', 'Jazz', 'Classical', 'Folk & World'];
 const COUNTRY = {AD:'Andorra',AL:'Albania',AT:'Austria',BA:'Bosnia and Herzegovina',BE:'Belgium',BG:'Bulgaria',BY:'Belarus',CH:'Switzerland',CY:'Cyprus',CZ:'Czechia',DE:'Germany',DK:'Denmark',EE:'Estonia',ES:'Spain',FI:'Finland',FO:'Faroe Islands',FR:'France',GB:'United Kingdom',GI:'Gibraltar',GR:'Greece',HR:'Croatia',HU:'Hungary',IE:'Ireland',IS:'Iceland',IT:'Italy',LI:'Liechtenstein',LT:'Lithuania',LU:'Luxembourg',LV:'Latvia',MC:'Monaco',MD:'Moldova',ME:'Montenegro',MK:'North Macedonia',MT:'Malta',NL:'Netherlands',NO:'Norway',PL:'Poland',PT:'Portugal',RO:'Romania',RS:'Serbia',RU:'Russia',SE:'Sweden',SI:'Slovenia',SK:'Slovakia',SM:'San Marino',TR:'Türkiye',UA:'Ukraine',XK:'Kosovo'};
-const CATALOG = {'Arctic Monkeys':'Indie','The Strokes':'Indie','Miss Caffeina':'Indie','Carolina Durante':'Indie','Vetusta Morla':'Indie','Phoebe Bridgers':'Indie','Tame Impala':'Indie','Cupido':'Indie','Editors':'Rock','Muse':'Rock','Foo Fighters':'Rock','The Sheepdogs':'Rock','Queens of the Stone Age':'Rock','Royal Blood':'Rock','Taylor Swift':'Pop','Dua Lipa':'Pop','Amaral':'Pop','Aitana':'Pop','Harry Styles':'Pop','Sabrina Carpenter':'Pop','The Weeknd':'Pop','SZA':'Pop','Billie Eilish':'Pop','Bad Bunny':'Urban & Latin','Rosalía':'Urban & Latin','Bad Gyal':'Urban & Latin','Yung Beef':'Urban & Latin','TINI':'Urban & Latin','Karol G':'Urban & Latin','Quevedo':'Urban & Latin','C. Tangana':'Urban & Latin','Burna Boy':'Urban & Latin','Feid':'Urban & Latin','Fred again..':'Electronic','Peggy Gou':'Electronic','Bicep':'Electronic','Overmono':'Electronic','Disclosure':'Electronic','Kendrick Lamar':'Hip-hop','Travis Scott':'Hip-hop','Kase.O':'Hip-hop','Drake':'Hip-hop','Young Thug':'Hip-hop','Don Toliver':'Hip-hop','Future':'Hip-hop','Kamasi Washington':'Jazz','Gregory Porter':'Jazz','Norah Jones':'Jazz','Snarky Puppy':'Jazz','Ludovico Einaudi':'Classical','Max Richter':'Classical','Yo-Yo Ma':'Classical','Hania Rani':'Classical','Rodrigo y Gabriela':'Folk & World','Silvia Pérez Cruz':'Folk & World','Bon Iver':'Folk & World','Rozalén':'Folk & World'};
+const CATALOG = {'Oasis':'Indie','Sam Fender':'Indie','U2':'Rock','Fall Out Boy':'Rock','Olivia Rodrigo':'Pop','Gracie Abrams':'Pop','Charli XCX':'Pop','Take That':'Pop','Stray Kids':'Pop','Noah Kahan':'Folk & World','Arctic Monkeys':'Indie','The Strokes':'Indie','Miss Caffeina':'Indie','Carolina Durante':'Indie','Vetusta Morla':'Indie','Phoebe Bridgers':'Indie','Tame Impala':'Indie','Cupido':'Indie','Editors':'Rock','Muse':'Rock','Foo Fighters':'Rock','The Sheepdogs':'Rock','Queens of the Stone Age':'Rock','Royal Blood':'Rock','Taylor Swift':'Pop','Dua Lipa':'Pop','Amaral':'Pop','Aitana':'Pop','Harry Styles':'Pop','Sabrina Carpenter':'Pop','The Weeknd':'Pop','SZA':'Pop','Billie Eilish':'Pop','Bad Bunny':'Urban & Latin','Rosalía':'Urban & Latin','Bad Gyal':'Urban & Latin','Yung Beef':'Urban & Latin','TINI':'Urban & Latin','Karol G':'Urban & Latin','Quevedo':'Urban & Latin','C. Tangana':'Urban & Latin','Burna Boy':'Urban & Latin','Feid':'Urban & Latin','Fred again..':'Electronic','Peggy Gou':'Electronic','Bicep':'Electronic','Overmono':'Electronic','Disclosure':'Electronic','Kendrick Lamar':'Hip-hop','Travis Scott':'Hip-hop','Kase.O':'Hip-hop','Drake':'Hip-hop','Young Thug':'Hip-hop','Don Toliver':'Hip-hop','Future':'Hip-hop','Kamasi Washington':'Jazz','Gregory Porter':'Jazz','Norah Jones':'Jazz','Snarky Puppy':'Jazz','Ludovico Einaudi':'Classical','Max Richter':'Classical','Yo-Yo Ma':'Classical','Hania Rani':'Classical','Rodrigo y Gabriela':'Folk & World','Silvia Pérez Cruz':'Folk & World','Bon Iver':'Folk & World','Rozalén':'Folk & World'};
 const FB = (id, artist, date, venue, genre, sp) => ({id, artist, date, venue, city: 'Madrid', country: 'ES', genre, type: 'concert', source: 'Venue announcements', sp});
 const FALLBACK = [FB('sheepdogs', 'The Sheepdogs', '2026-12-06', 'Sala But', 'Rock', '4U33udokhmKATsu8UoqUEN'), FB('caffeina', 'Miss Caffeina', '2026-12-12', 'Sala La Riviera', 'Indie', '1uvhwixGrZkuT2gpQQWgYb'), FB('yungbeef', 'Yung Beef', '2026-12-19', 'Palacio Vistalegre', 'Urban & Latin', '1rTUwYS38LkQTlT2fhikch'), FB('amaral', 'Amaral', '2026-12-28', 'Movistar Arena', 'Pop', '4OkeTQCk0fvX6VBYpOOxDi'), FB('cupido', 'Cupido', '2026-12-29', 'Sala La Riviera', 'Indie', '4cK5uxWRVJ3QOSfaBMX2Ex'), FB('durante', 'Carolina Durante', '2027-01-08', 'Movistar Arena', 'Indie', '2BVE7Pqd8kxv9xEsuvoJoE'), FB('muse', 'Muse', '2027-01-19', 'Movistar Arena', 'Rock', '12Chz98pHFMPJEknJQMWvI'), FB('tini', 'TINI', '2027-01-27', 'Movistar Arena', 'Urban & Latin', '7vXDAI8JwjW531ouMGbfcp'), FB('editors', 'Editors', '2027-01-29', 'Sala La Riviera', 'Rock', '6e9wIFWhBPHLE9bXK8gtBI'), FB('badgyal', 'Bad Gyal', '2027-02-17', 'Movistar Arena', 'Urban & Latin', '4F4pp8NUW08JuXwnoxglpN'), FB('kaseo', 'Kase.O', '2027-02-27', 'Movistar Arena', 'Hip-hop', '7GmXwGXJSsmWTkCyk5Twux')];
 const POOL = [['Marta','w','Lisbon'],['Lucas','m','São Paulo'],['Aisha','w','Dubai'],['Tom','m','Manchester'],['Sofía','w','Bogotá'],['Jonah','m','Berlin'],['Léa','w','Paris'],['Omar','m','Cairo'],['Nadia','w','Lagos'],['Kenji','m','Osaka'],['Elena','w','Athens'],['Mateo','m','Buenos Aires'],['Priya','w','Mumbai'],['Noah','m','Toronto'],['Zofia','w','Kraków'],['Liam','m','Dublin'],['Chiara','w','Milan'],['Yusuf','m','Istanbul'],['Ana','w','Porto'],['Felix','m','Vienna'],['Mei','w','Taipei'],['Diego','m','Mexico City'],['Hanna','w','Stockholm'],['Karim','m','Casablanca'],['Julia','w','Warsaw'],['Ben','m','Sydney'],['Camila','w','Santiago'],['Arjun','m','Bengaluru'],['Freya','w','Copenhagen'],['Nico','m','Rotterdam'],['Leila','w','Beirut'],['Pablo','m','Valencia'],['Ines','w','Lyon'],['Sam','m','Chicago'],['Amara','w','Nairobi'],['Jakub','m','Prague'],['Valentina','w','Rome'],['Theo','m','Brussels'],['Sara','w','Helsinki'],['Andrés','m','Lima']];
-const COLS = ['#7A2E4D', '#2E4A7A', '#3D6B4F', '#6B4A2E', '#5A3D7A', '#2E6B6B', '#7A3D2E', '#4A4A6B'];
 const MARK = '<svg viewBox="0 0 34 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" class="m1"/><circle cx="22" cy="12" r="9.5" class="m2"/></svg>';
 const I_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>', I_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
 
@@ -64,7 +63,8 @@ function useData(list) {
     const k = e.city + '|' + e.country; CITYN.set(k, (CITYN.get(k) || 0) + 1); CCN.set(e.country, (CCN.get(e.country) || 0) + 1);
     const m = e.date.slice(0, 7); ms.set(m, (ms.get(m) || 0) + 1);
     e._a = e.titleOnly ? '' : norm(e.artist); e._n = norm(e.artist); e._l = (e.lineup || []).map(norm);
-    e._h = norm([e.artist, e.title, e.venue, e.city, (e.lineup || []).join(' ')].join(' '));
+    e._c = norm(e.city + ' ' + (COUNTRY[e.country] || '')); e._v = norm(e.venue); e._t = norm(e.title);
+    e._h = norm([e.artist, e.title, e.venue, e.city, COUNTRY[e.country] || '', (e.lineup || []).join(' ')].join(' '));
     if (!e.titleOnly) add(e.artist, e.genre); (e.lineup || []).forEach(n => add(n, e.genre));
   }
   MONTHS = [...ms.entries()].sort((a, b) => a[0].localeCompare(b[0]));
@@ -115,14 +115,17 @@ function addArtist(name, src, link, g, img) {
 }
 
 /* ---------- rows, cards, ring, avatars ---------- */
-function gigRow(e, T) {
-  const f = fmt(e.date), ft = T ? fit(e, T) : '';
-  return `<button class="gig${ft ? ' fit' : ''}" type="button" data-gig="${esc(e.id)}"><span class="dt"><b>${f.d}</b><span>${esc(f.mon)}</span></span><span><b>${esc(e.artist)}</b><span>${esc(place(e))}</span>${ft ? `<span class="fits">${esc(ft)}</span>` : ''}</span></button>`;
+/* A row in a list under a month heading shows day and month; anywhere else (o.year) it also shows the year when that is not this year. */
+function gigRow(e, T, o = {}) {
+  const f = fmt(e.date), ft = o.label !== undefined ? o.label : T ? fit(e, T) : '';
+  return `<button class="gig${ft ? ' fit' : ''}" type="button" data-gig="${esc(e.id)}"><span class="dt"><b>${f.d}</b><span>${esc(f.mon + (o.year ? f.yy : ''))}</span></span><span><b>${esc(e.artist)}</b><span>${esc(place(e))}</span>${o.note ? `<span class="why">${esc(o.note)}</span>` : ''}${ft ? `<span class="fits">${esc(ft)}</span>` : ''}</span></button>`;
 }
 const gigCard = e => { const f = fmt(e.date); return `<button class="card" type="button" data-gig="${esc(e.id)}"><img src="${photo(e)}" alt="" loading="lazy" decoding="async" width="960" height="600"><span class="cb"><span class="when">${esc(f.wd)} ${f.d} ${esc(f.mon)}</span><b>${esc(e.artist)}</b><span>${esc(e.venue || e.city)}</span></span></button>`; };
 const ring = (pct, size = 60) => { const r = 26, c = +(2 * Math.PI * r).toFixed(1); return `<span class="ring" style="width:${size}px;height:${size}px" role="img" aria-label="${pct}% taste match"><svg viewBox="0 0 60 60"><circle class="rb" cx="30" cy="30" r="${r}"/><circle class="rf" cx="30" cy="30" r="${r}" style="--c:${c};stroke-dasharray:${c};stroke-dashoffset:${(c * (1 - pct / 100)).toFixed(1)}"/></svg><b>${pct}%</b></span>`; };
 const initials = n => String(n).split(/\s+/).map(x => x[0]).join('').slice(0, 2).toUpperCase();
-const av = p => `<span class="av" style="background:linear-gradient(145deg,${esc(p.col || '#3a3a42')},#17171a 92%)">${esc(initials(p.name))}</span>`;
+/* Example people have a picture each: a backlit silhouette, never a face. Works for a person ({id}) and for a chat ({pid}). */
+const avFile = p => { const id = String(p.pid || p.id || ''), m = /^p(\d{1,2})$/.exec(id); return id === 'dani' ? (p.name === 'Lucía' ? 'lucia' : 'dani') : m && +m[1] < POOL.length ? m[1] : ''; };
+const av = p => { const f = avFile(p); return f ? `<span class="av"><img src="img/av-${f}.webp" alt="" width="52" height="52" loading="lazy" decoding="async"></span>` : `<span class="av">${esc(initials(p.name))}</span>`; };
 const crewAv = `<span class="av crewav">${MARK}</span>`;
 
 /* ---------- example profiles ---------- */
@@ -133,7 +136,7 @@ function daniFor(c) {
   const arts = [c.titleOnly ? null : c.artist, ...mine, ...catBy(c.genre).filter(a => a !== c.artist), 'Arctic Monkeys', 'Rosalía', 'Kase.O'].filter(Boolean);
   const seen = new Set(), list = arts.filter(a => !seen.has(norm(a)) && seen.add(norm(a))).slice(0, 5);
   const age = P.age === 'any' || P.age === '21-25' ? 23 : +P.age.split('-')[0] + 1, her = P.gender === 'woman';
-  return {id: 'dani', name: her ? 'Lucía' : 'Dani', g: her ? 'woman' : 'man', voice: !her, age, from: her ? 'Valencia' : 'Seville', col: her ? '#5A3D7A' : '#7A2E4D', artists: list, mutual: 1 + Math.floor(r() * 2)};
+  return {id: 'dani', name: her ? 'Lucía' : 'Dani', g: her ? 'woman' : 'man', voice: true, vid: her ? 'lucia' : 'dani', age, from: her ? 'Valencia' : 'Seville', artists: list, mutual: 1 + Math.floor(r() * 2)};
 }
 function crewFor(c) {
   const r = rng(hash(String(c.id)));
@@ -146,7 +149,7 @@ function crewFor(c) {
     if (!c.titleOnly && r() < .72) arts.push(c.artist);
     arts.push(...take(same.length ? same : rest, 2 + Math.floor(r() * 2), arts));
     arts.push(...take(rest, 5 - arts.length, arts));
-    return {id: 'p' + i, name, g: g === 'w' ? 'woman' : 'man', age: 21 + Math.floor(r() * 13), from, col: COLS[i % COLS.length], artists: arts.slice(0, 5), mutual: r() < .45 ? 0 : 1 + Math.floor(r() * 3)};
+    return {id: 'p' + i, name, g: g === 'w' ? 'woman' : 'man', age: 21 + hash('age' + name) % 13, from, artists: arts.slice(0, 5), mutual: r() < .45 ? 0 : 1 + Math.floor(r() * 3)};
   });
   const mine = P.artists.map(a => a.name).filter(x => norm(x) !== norm(c.artist));
   people.slice(0, 3).forEach((p, i) => { const add = mine.slice(i, i + 3 - i), head = !c.titleOnly && (i === 0 || p.artists.includes(c.artist)) ? [c.artist] : [], seen = new Set(); p.artists = [...head, ...add, ...p.artists].filter(a => !seen.has(norm(a)) && seen.add(norm(a))).slice(0, 5); });
@@ -208,7 +211,7 @@ function openSheet(id, fromHistory) {
   $('#sheetMeta').textContent = `${e.end ? f.long : f.longY}${e.end ? ' to ' + fmt(e.end).longY : ''}${e.time ? ', ' + e.time : ''} at ${[e.venue, e.city, COUNTRY[e.country]].filter(Boolean).join(', ')}`;
   $('#sheetLineup').textContent = [e.title && e.title !== e.artist ? e.title : '', (e.lineup || []).length ? 'With ' + e.lineup.slice(0, 8).join(', ') : ''].filter(Boolean).join('. ');
   $('#sheetGo').textContent = P.registered ? 'See who’s going' : 'Find a crew';
-  const link = $('#sheetLink'); link.hidden = !e.url; if (e.url) link.href = e.url;
+  const link = $('#sheetLink'); link.hidden = !e.url; if (e.url) { link.href = e.url; link.textContent = /wikipedia\.org/.test(e.url) ? 'Tour dates on Wikipedia' : 'Details and tickets'; }
   const s = $('#sheet'), b = $('#backdrop'); s.hidden = false; b.hidden = false; s.scrollTop = 0;
   requestAnimationFrame(() => { s.classList.add('on'); b.classList.add('on'); $('#sheetGo').focus({preventScroll: true}); });
   if (!fromHistory) { const key = hKeys[hIdx]; hKeys.length = hIdx + 1; hKeys.push(key); hIdx++; try { history.pushState({i: hIdx, sheet: e.id}, ''); } catch (err) {} }
@@ -248,35 +251,61 @@ function renderHome() {
   $('#cityChips').innerHTML = top.map(([k, n]) => `<button class="chip" type="button" data-city="${esc(k)}">${esc(k.split('|')[0])}<small>${fmtN(n)}</small></button>`).join('');
   $('#mapTitle').textContent = LOADED ? `${fmtN(EVENTS.length)} concerts across Europe` : 'Concerts across Europe';
   drawMap($('#homeMap'));
-  $('#ringDemo').innerHTML = `<div class="person"><span class="av" style="background:#7A2E4D">M</span><span><b>Marta, 24</b><br><span class="sub">Example profile</span></span>${ring(92)}<span class="more">You both play Editors, Arctic Monkeys and The Strokes</span></div>`;
+  $('#ringDemo').innerHTML = `<div class="person">${av({id: 'p0', name: 'Marta'})}<span><b>Marta, ${21 + hash('ageMarta') % 13}</b><br><span class="sub">Example profile</span></span>${ring(92)}<span class="more">You both play Editors, Arctic Monkeys and The Strokes</span></div>`;
   $('#credits').innerHTML = SOURCES.length ? '<ul>' + SOURCES.map(s => `<li>${s.url ? `<a class="cred" href="${esc(s.url)}" target="_blank" rel="noopener">` : '<span class="cred">'}<b>${esc(s.name)}</b><span>${esc(s.note || '')}</span>${s.url ? '</a>' : '</span>'}</li>`).join('') + '</ul><p class="fine">Dates can change. Check the venue before you buy.</p>' : '<p>Venue announcements in Madrid.</p>';
 }
 let heroT = null;
-const named = (e, q) => e._n.includes(q) || e._l.some(n => n.includes(q));   // the act, the festival or someone on the line-up
+/* Search compares whole words from their start, so “muse” finds Muse and Sex Museum but not Amuse.
+   nameRank: how well the act, the festival or someone on the line-up matches (0 is the name itself, 1 starts with it, 2 a later word starts with it, 9 no match).
+   rank adds the place: 3 city or country, 4 venue or tour title, 5 every word found somewhere. */
+const wb = (h, q) => (' ' + h).includes(' ' + q);
+const exactly = (e, q) => e._a === q || e._l.includes(q);
+const nameRank = (e, q) => e._n === q || e._l.includes(q) ? 0 : e._n.startsWith(q) || e._l.some(n => n.startsWith(q)) ? 1 : wb(e._n, q) || e._l.some(n => wb(n, q)) ? 2 : 9;
+const named = (e, q) => nameRank(e, q) < 9;
+function rank(e, q) {
+  const r = nameRank(e, q); if (r < 9) return r;
+  if (wb(e._c, q)) return 3;
+  if (wb(e._v, q) || wb(e._t, q)) return 4;
+  return q.includes(' ') && q.split(' ').every(w => wb(e._h, w)) ? 5 : 9;
+}
+/* When a search matched someone further down the bill, or the tour title, the row says so. */
+function why(e, q) {
+  if (e._n === q || wb(e._n, q)) return '';
+  const i = e._l.findIndex(n => n === q || wb(n, q)); if (i >= 0) return 'With ' + e.lineup[i];
+  return e.title && e.title !== e.artist && !wb(e._c, q) && !wb(e._v, q) && wb(e._t, q) ? e.title : '';
+}
 function heroSearch() {
   const raw = $('#heroSearch').value.trim(), q = norm(raw), box = $('#heroResults');
   if (q.length < 2) { box.innerHTML = ''; return; }
   const city = myCity();
-  const hits = EVENTS.filter(e => named(e, q));
-  hits.sort((a, b) => (a._n.startsWith(q) ? 0 : 1) - (b._n.startsWith(q) ? 0 : 1) || (a.city === city ? 0 : 1) - (b.city === city ? 0 : 1) || a.date.localeCompare(b.date));
-  box.innerHTML = hits.length ? hits.slice(0, 4).map(e => gigRow(e)).join('') + (hits.length > 4 ? `<p><a class="link" href="#gigs" data-q="${esc(raw)}">See all ${fmtN(hits.length)} concerts</a></p>` : '')
+  const hits = EVENTS.map(e => [nameRank(e, q), e]).filter(x => x[0] < 9);
+  hits.sort((a, b) => a[0] - b[0] || (a[1].city === city ? 0 : 1) - (b[1].city === city ? 0 : 1) || a[1].date.localeCompare(b[1].date));
+  box.innerHTML = hits.length ? hits.slice(0, 4).map(x => gigRow(x[1], null, {year: true, note: why(x[1], q)})).join('') + (hits.length > 4 ? `<p><a class="link" href="#gigs" data-q="${esc(raw)}">See all ${fmtN(hits.length)} concerts</a></p>` : '')
     : `<p>${!LOADED && !FAILED ? 'Looking through the concerts…' : `No concerts for “${esc(raw)}” in our list yet.`} <a class="link" href="#gigs">Browse all concerts</a></p>`;
 }
+function resetHero() { const hs = $('#heroSearch'); if (!hs.value && !$('#heroResults').innerHTML) return; hs.value = ''; $('#heroResults').innerHTML = ''; $('#heroClear').hidden = true; $('.hero').classList.remove('searching'); }
 
 /* ---------- gigs ---------- */
-const F = {cc: 'ES', city: 'Madrid', month: '', genre: 'All', q: '', mine: false, n: 30};
-/* Starting a search widens the list to all of Europe (and remembers where you were); clearing it brings your city back. */
-function setQuery(text, nameOnly) {
+const F = {cc: 'ES', city: 'Madrid', month: '', genre: 'All', q: '', qMode: '', mine: false, n: 30};
+/* Starting a search widens the list to all of Europe (and remembers where you were); clearing it brings your city back.
+   mode: '' anything typed in the list (names, places, venues), 'name' a name search from Home, 'exact' one artist's concerts. */
+function setQuery(text, mode) {
   const had = !!norm(F.q), has = !!norm(text);
   if (has && !had) { F.prev = {cc: F.cc, city: F.city}; F.cc = ''; F.city = ''; }
   if (!has && had && F.prev) { F.cc = F.prev.cc; F.city = F.prev.city; F.prev = null; }
-  F.q = text; F.qName = has && !!nameOnly; F.n = 30;
+  F.q = text; F.qMode = has ? mode || '' : ''; F.n = 30;
 }
 function inScope(anyMonth) {
-  const T = tasteCtx(), q = norm(F.q);
-  return e => (!q || (F.qName ? named(e, q) : e._h.includes(q))) && (!F.cc || e.country === F.cc) && (!F.city || e.city === F.city) && (anyMonth || !F.month || e.date.startsWith(F.month)) && (F.genre === 'All' || e.genre === F.genre) && (!F.mine || fit(e, T));
+  const T = tasteCtx(), q = norm(F.q), m = !q ? null : F.qMode === 'exact' ? e => exactly(e, q) : F.qMode === 'name' ? e => named(e, q) : e => rank(e, q) < 9;
+  return e => (!m || m(e)) && (!F.cc || e.country === F.cc) && (!F.city || e.city === F.city) && (anyMonth || !F.month || e.date.startsWith(F.month)) && (F.genre === 'All' || e.genre === F.genre) && (!F.mine || fit(e, T));
 }
-const gigList = () => EVENTS.filter(inScope(false));
+/* Browsing is in date order. A search puts the best match first (the list is already in date order, and sort keeps that within a rank). */
+function gigList() {
+  const list = EVENTS.filter(inScope(false)), q = norm(F.q);
+  if (!q || F.qMode === 'exact') return list;
+  const r = new Map(list.map(e => [e, rank(e, q)]));
+  return list.sort((a, b) => r.get(a) - r.get(b));
+}
 function renderFilters() {
   const opt = (v, t, sel) => `<option value="${esc(v)}"${sel ? ' selected' : ''}>${esc(t)}</option>`;
   $('#fCountry').innerHTML = opt('', 'All of Europe', !F.cc) + [...CCN.entries()].sort((a, b) => b[1] - a[1]).map(([cc, n]) => opt(cc, `${COUNTRY[cc] || cc} (${fmtN(n)})`, F.cc === cc)).join('');
@@ -296,7 +325,8 @@ function renderGigs() {
   $('#gCount').textContent = !LOADED && !FAILED ? 'Loading concerts across Europe…' : `${plural(list.length, 'concert', 'concerts')} ${where}`;
   $('#gNote').hidden = !FAILED;
   let html = '', last = '';
-  for (const e of list.slice(0, F.n)) { const m = e.date.slice(0, 7); if (m !== last) { html += `<h2 class="month">${esc(fmt(e.date).my)}</h2>`; last = m; } html += gigRow(e, T); }
+  const q = norm(F.q), searching = !!q;   // search results are ranked, not grouped by month, so each row carries its own year
+  for (const e of list.slice(0, F.n)) { const m = e.date.slice(0, 7); if (!searching && m !== last) { html += `<h2 class="month">${esc(fmt(e.date).my)}</h2>`; last = m; } html += gigRow(e, T, {year: searching, note: searching ? why(e, q) : ''}); }
   if (!LOADED && !FAILED) html += '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
   box.innerHTML = html;
   more.hidden = list.length <= F.n; more.textContent = `Show more concerts (${fmtN(list.length - F.n)} left)`;
@@ -306,16 +336,16 @@ function renderGigs() {
 
 /* ---------- for you ---------- */
 function myGigs() {
-  const T = tasteCtx(), city = myCity(), cc = ccOf(city), mine = [], more = [], on = new Set();
+  const T = tasteCtx(), city = myCity(), cc = ccOf(city), mine = [], more = [], on = new Set(), ks = new Map();
   for (const e of EVENTS) {
-    const a = e._a && T.mine.has(e._a), l = e._l.find(n => T.mine.has(n));
-    if (a || l) { mine.push(e); on.add(a ? e._a : l); } else if (e.city === city && e.genre !== 'Other' && T.genres.has(e.genre)) more.push(e);
+    const k = e._l.filter(n => T.mine.has(n)); if (e._a && T.mine.has(e._a) && !k.includes(e._a)) k.unshift(e._a);   // every artist of yours on this bill
+    if (k.length) { mine.push(e); ks.set(e, k); k.forEach(x => on.add(x)); } else if (e.city === city && e.genre !== 'Other' && T.genres.has(e.genre)) more.push(e);
   }
-  const rank = e => e.city === city ? 0 : e.country === cc ? 1 : 2;
-  mine.sort((a, b) => rank(a) - rank(b) || a.date.localeCompare(b.date));
+  const near = e => e.city === city ? 0 : e.country === cc ? 1 : 2;
+  mine.sort((a, b) => near(a) - near(b) || a.date.localeCompare(b.date));
   const keys = new Map(); mine.forEach(e => { const k = e.city + '|' + e.country; keys.set(k, (keys.get(k) || 0) + 1); });
-  const names = new Map(P.artists.map(a => [norm(a.name), a.name])), by = new Map();   // nearest concert first for each artist
-  for (const e of mine) { const k = e._a && T.mine.has(e._a) ? e._a : e._l.find(x => T.mine.has(x)); const g = by.get(k) || {first: e, n: 0, name: names.get(k) || e.artist}; g.n++; by.set(k, g); }
+  const names = new Map(P.artists.map(a => [norm(a.name), a.name])), by = new Map();   // one group per artist: their nearest concert and how many there are
+  for (const e of mine) for (const k of ks.get(e)) { const g = by.get(k) || {key: k, first: e, n: 0, name: names.get(k) || e.artist}; g.n++; by.set(k, g); }
   return {mine, groups: [...by.values()], more: more.slice(0, 12), on, city, cc, keys, inCountry: mine.filter(e => e.country === cc).length};
 }
 function renderForYou() {
@@ -326,25 +356,29 @@ function renderForYou() {
   }
   const r = myGigs(), T = tasteCtx(), n = P.artists.length;
   const one = n === 1 ? P.artists[0].name : '';
-  const sum = !n ? `Here’s what fits your taste in ${r.city}.` : r.on.size ? `${one || `${r.on.size} of your ${n} artists`} ${one || r.on.size === 1 ? 'has' : 'have'} concerts in Europe in the next 12 months.${r.inCountry ? ` ${fmtN(r.inCountry)} in ${COUNTRY[r.cc] || r.cc}.` : ''}` : one ? `${one} has no concerts in our list yet.` : `None of your ${n} artists have concerts in our list yet.`;
+  const sum = !n ? `Here’s what fits your taste in ${r.city}.` : r.on.size ? `${one || `${r.on.size} of your ${n} artists`} ${one || r.on.size === 1 ? 'has' : 'have'} concerts in Europe in the next 12 months.${r.inCountry ? ` ${r.inCountry === 1 ? 'One of those concerts is' : fmtN(r.inCountry) + ' of those concerts are'} in ${COUNTRY[r.cc] || r.cc}.` : ''}` : one ? `${one} has no concerts in our list yet.` : `None of your ${n} artists have concerts in our list yet.`;
   const avs = P.artists.slice(0, 12).map(a => `<figure class="${r.on.has(norm(a.name)) ? 'tour' : ''}">${a.img ? `<img src="${esc(a.img)}" alt="" loading="lazy" width="60" height="60">` : `<i>${esc(initials(a.name))}</i>`}<figcaption>${esc(a.name)}</figcaption></figure>`).join('');
   box.innerHTML = `<h1 class="screen-title">Your tour map</h1><p class="summary">${esc(sum)}</p>${avs ? `<div class="avs">${avs}</div>` : ''}
-    ${r.mine.length ? `<div class="mapbox" style="margin-top:18px"><canvas id="fyMap" role="img" aria-label="Map of Europe showing the cities where your artists play"></canvas></div><div class="sec-head"><h2>Your artists on tour</h2></div><div id="fyTour">${r.groups.map(g => gigRow(g.first, T) + (g.n > 1 ? `<a class="link more" href="#gigs" data-q="${esc(g.name)}">All ${fmtN(g.n)} ${esc(g.name)} concerts</a>` : '')).join('')}</div>` : ''}
-    ${r.more.length ? `<div class="sec-head"><h2>More in your taste in ${esc(r.city)}</h2></div>${r.more.map(e => gigRow(e, T)).join('')}` : ''}
+    ${r.mine.length ? `<div class="mapbox" style="margin-top:18px"><canvas id="fyMap" role="img" aria-label="Map of Europe showing the cities where your artists play"></canvas></div><div class="sec-head"><h2>Your artists on tour</h2></div><div id="fyTour">${r.groups.map(g => gigRow(g.first, T, {year: true, label: g.first._a === g.key ? `You listen to ${g.first.artist}` : `${g.name} is playing`}) + (g.n > 1 ? `<a class="link more" href="#gigs" data-q="${esc(g.name)}" data-exact>All ${fmtN(g.n)} ${esc(g.name)} concerts</a>` : '')).join('')}</div>` : ''}
+    ${r.more.length ? `<div class="sec-head"><h2>More in your taste in ${esc(r.city)}</h2></div>${r.more.map(e => gigRow(e, T, {year: true})).join('')}` : ''}
     ${!r.mine.length && !r.more.length ? `<div class="empty"><h3>Nothing yet</h3><p>${!LOADED && !FAILED ? 'Still loading concerts…' : 'Add a few more artists, or browse everything.'}</p><div class="row"><a class="btn sm ghost" href="#gigs">Browse concerts</a></div></div>` : ''}
     <div class="row"><a class="btn sm ghost" href="#music">Edit my music</a></div>`;
-  const cv = $('#fyMap'); if (cv) { drawMap(cv, r.keys); mapTap(cv, k => { const [c, cc] = k.split('|'); Object.assign(F, {cc, city: c, q: '', qName: false, prev: null, mine: true, n: 30}); go('gigs'); }); }
+  const cv = $('#fyMap'); if (cv) { drawMap(cv, r.keys); mapTap(cv, k => { const [c, cc] = k.split('|'); Object.assign(F, {cc, city: c, q: '', qMode: '', prev: null, mine: true, n: 30}); go('gigs'); }); }
 }
 
 /* ---------- messages ---------- */
 const thread = id => P.threads.find(t => t.id === id);
 /* Every night with a confirmed plan, soonest first: the active one and those kept in P.past. */
-const allNights = () => [...(P.plan && P.match && P.pc ? [{pc: P.pc, match: P.match, plan: P.plan, live: true}] : []), ...P.past].sort((a, b) => a.pc.date.localeCompare(b.pc.date));
+const allNights = () => [...(P.plan && P.match && P.pc ? [{pc: P.pc, match: P.match, plan: P.plan, review: P.review || null, live: true}] : []), ...P.past].sort((a, b) => a.pc.date.localeCompare(b.pc.date));
 const tidOf = (m, cid) => m.id === 'dani' && thread('dani') ? 'dani' : 'm-' + cid + '-' + m.id;
 const threadIdFor = m => tidOf(m, P.pc ? P.pc.id : 'x');
 const unread = () => P.threads.reduce((a, t) => a + (t.unread || 0), 0);
 function badge(pulse) { const n = unread(); $$('[data-badge]').forEach(b => { b.hidden = !n; b.textContent = n; b.classList.toggle('pulse', !!pulse); }); }
-const lastLine = t => { const m = [...t.msgs].reverse().find(x => x.who !== 'sys') || t.msgs[t.msgs.length - 1]; return m.type === 'voice' ? 'Voice note' : m.type === 'invite' ? `Invited you to ${t.artist}` : m.t; };
+function lastLine(t) {
+  const m = [...t.msgs].reverse().find(x => x.who !== 'sys') || t.msgs[t.msgs.length - 1], st = t.kind === 'invite' && P.invite ? P.invite.state : '';
+  if (m.type === 'invite') return st === 'declined' ? 'You passed on this one' : st === 'accepted' ? `You’re going to ${t.artist} together` : `Invited you to ${t.artist}`;
+  return m.type === 'voice' ? 'Voice note' : (m.who === 'me' ? 'You: ' : '') + m.t;
+}
 const ago = ts => { const s = (Date.now() - ts) / 1000; return s < 90 ? 'now' : s < 3600 ? Math.round(s / 60) + ' min' : s < 86400 ? Math.round(s / 3600) + ' h' : new Date(ts).toLocaleDateString('en-GB', {day: 'numeric', month: 'short'}); };
 function renderInbox() {
   const list = [...P.threads].sort((a, b) => b.ts - a.ts);
@@ -352,19 +386,21 @@ function renderInbox() {
     : `<div class="empty"><h3>No messages yet</h3><p>Pick a concert and sign up. Your crew can reach you here.</p><div class="row"><a class="btn sm" href="#gigs">Find a concert</a></div></div>`;
 }
 const audio = $('#audio');
+let curV = VOICES.dani;   // the recording loaded in the player
 function msgHTML(m, t) {
-  if (m.type === 'voice') return `<div class="voice"><button class="play" type="button" aria-label="Play voice note">${I_PLAY}</button><span class="bars" aria-hidden="true">${VOICE.peaks.map(p => `<i style="height:${Math.round(5 + p * 27)}px"></i>`).join('')}</span><time>${mmss(VOICE.duration)}</time></div><details class="transcript"><summary>Transcript</summary>${esc(TRANSCRIPT)}</details>`;
+  if (m.type === 'voice') { const V = VOICES[m.v] || VOICES.dani; return `<div class="voice"><button class="play" type="button" aria-label="Play voice note from ${esc(t.name)}">${I_PLAY}</button><span class="bars" aria-hidden="true">${V.peaks.map(p => `<i style="height:${Math.round(5 + p * 27)}px"></i>`).join('')}</span><time>${mmss(V.duration)}</time></div><details class="transcript"><summary>Transcript</summary>${esc(TRANSCRIPT)}</details>`; }
   if (m.type === 'invite') {
     const c = P.invite && P.invite.c, st = P.invite && P.invite.state; if (!c) return '';
     const f = fmt(c.date);
-    return `<div class="invite"><img src="${photo(c)}" alt="" loading="lazy" width="960" height="600"><div class="ib"><div class="it"><span><b>${esc(t.name)} invited you to ${esc(c.artist)}</b><span>${esc(f.long)}</span><span>${esc(place(c))}</span></span>${ring(m.pct)}</div>${st === 'sent' ? '<div class="row"><button class="btn sm" type="button" data-inv="accept">Accept</button><button class="btn sm ghost" type="button" data-inv="decline">Not this time</button></div>' : `<p class="state">${st === 'accepted' ? 'You’re going together.' : 'You passed on this one.'}</p>`}</div></div>`;
+    return `<div class="invite"><img src="${photo(c)}" alt="" loading="lazy" width="960" height="600"><div class="ib"><div class="it"><span><b>${esc(t.name)} invited you to ${esc(c.artist)}</b><span>${esc(f.longY)}</span><span>${esc(place(c))}</span></span>${ring(m.pct)}</div>${st === 'sent' ? '<div class="row"><button class="btn sm" type="button" data-inv="accept">Accept</button><button class="btn sm ghost" type="button" data-inv="decline">Not this time</button></div>' : `<p class="state">${st === 'accepted' ? 'You’re going together.' : 'You passed on this one.'}</p>`}</div></div>`;
   }
   return `<div class="msg ${m.who}">${esc(m.t)}</div>`;
 }
 function renderThread(id) {
   const t = thread(id); if (!t) return;
-  $('#barTitle').textContent = t.name;
+  $('#barTitle').innerHTML = `${t.kind === 'crew' ? crewAv : av(t)}<span>${esc(t.name)}</span>`;
   $('#threadBody').innerHTML = t.msgs.map(m => msgHTML(m, t)).join('');
+  { const vm = t.msgs.find(m => m.type === 'voice'); if (vm) { curV = VOICES[vm.v] || VOICES.dani; if (!audio.src.endsWith(curV.src)) audio.src = curV.src; } }
   if (t.unread) { t.unread = 0; save(); badge(); }
   const st = t.kind === 'invite' && P.invite ? P.invite.state : '';
   const canChat = t.kind === 'match' || st === 'accepted';
@@ -372,7 +408,7 @@ function renderThread(id) {
   $('#compose').hidden = !canChat;
   const note = $('#threadNote'); note.hidden = canChat;
   note.textContent = t.kind === 'crew' ? 'Updates from CREW arrive here. Replies are off.' : st === 'sent' ? `Accept the invite to reply to ${t.name}.` : ''; if (st === 'declined') note.hidden = true;
-  $('#openers').innerHTML = canChat && !said ? [t.artist.length > 28 ? 'First time at one of their shows?' : `First time seeing ${t.artist} live?`, 'Shall we grab a drink before?', 'Which song are you hoping they play?'].map(x => `<button type="button" data-op="${esc(x)}">${esc(x)}</button>`).join('') : '';
+  $('#openers').innerHTML = canChat && !said ? [t.artist.length > 28 ? 'First time at one of their concerts?' : `First time seeing ${t.artist} live?`, 'Shall we grab a drink before?', 'Which song are you hoping they play?'].map(x => `<button type="button" data-op="${esc(x)}">${esc(x)}</button>`).join('') : '';
   const n = nightOf(t), act = $('#threadAction'), ready = canChat && (said || t.kind === 'invite'), other = !!n && n.match.id !== t.pid;
   act.hidden = (!ready || other) && st !== 'declined'; act.textContent = st === 'declined' ? 'See other concerts' : n ? 'See your pass' : 'Plan the night'; act.classList.toggle('ghost', !!n || st === 'declined'); act.classList.toggle('glow', !n && st !== 'declined');
   if (ready && other) { note.hidden = false; note.textContent = `You’re going to ${t.artist} with ${n.match.name}.`; }
@@ -388,18 +424,21 @@ function activate(t) {
   switchTo(c); if (!P.match || P.match.id !== t.pid) { P.match = person; P.plan = null; P.review = null; }
   save(); return true;
 }
-const REPLIES = t => [`Hey! Yes, finally someone else who wants to see ${t.artist.length > 28 ? 'this one' : t.artist}.`, 'I moved here in September and nobody I know listens to them.', P.meet === 'at' ? 'Happy to just meet at the show.' : `Want to grab something before? There are a few bars near ${t.venue || 'the venue'}.`, 'Perfect. Let’s confirm the plan so we both get the reminder.'];
-const DANI = ['I’ve been here since Tuesday. It’s going great.', 'I brought snacks. For three weeks.', 'Left side, near the speaker. I’ve tested every spot.', 'Okay. Confirm the plan so we both get the reminder. I’ll be here.'];
+const REPLIES = t => [`Hey! Yes, finally someone else who wants to see ${t.artist.length > 28 ? 'this one' : t.artist}.`, 'I moved here in September and nobody I know listens to them.', P.meet === 'at' ? 'Happy to just meet at the concert.' : `Want to grab something before? There are a few bars near ${t.venue || 'the venue'}.`, 'Perfect. Let’s confirm the plan so it’s settled.'];
+const DANI = () => ['I’ve been here since Tuesday. It’s going great.', P.invite && P.invite.timed === false ? 'I brought snacks. A lot of snacks.' : 'I brought snacks. For three weeks.', 'Left side, near the speaker. I’ve tested every spot.', 'Okay. Confirm the plan and put it in your calendar. I’ll be here.'];
 function send(text) {
   const t = thread(curParam); text = String(text || '').trim(); if (!t || !text) return;
   t.msgs.push({who: 'me', t: text}); t.ts = Date.now(); save(); log('msg'); renderThread(t.id);
-  const n = t.msgs.filter(m => m.who === 'me').length, list = t.kind === 'invite' ? DANI : REPLIES(t), going = nightOf(t);
+  const n = t.msgs.filter(m => m.who === 'me').length, list = t.kind === 'invite' ? DANI() : REPLIES(t), going = nightOf(t);
   const reply = n === list.length && going ? (going.match.id === t.pid ? 'All set. See you there.' : 'No problem. See you down the front, then.') : list[n - 1];
-  if (n <= list.length) setTimeout(() => { t.msgs.push({who: 'them', t: reply}); t.ts = Date.now(); save(); if (cur === 'thread' && curParam === t.id) renderThread(t.id); else { t.unread = (t.unread || 0) + 1; save(); badge(true); } }, 900);
+  if (n > list.length) return;
+  $('#threadBody').insertAdjacentHTML('beforeend', `<div class="msg them typing" role="status" aria-label="${esc(t.name)} is typing"><i></i><i></i><i></i></div>`); window.scrollTo(0, document.body.scrollHeight);
+  setTimeout(() => { t.msgs.push({who: 'them', t: reply}); t.ts = Date.now(); save(); if (cur === 'thread' && curParam === t.id) renderThread(t.id); else { t.unread = (t.unread || 0) + 1; save(); badge(true); } }, 1100);
 }
 let bannerT = null;
 function banner(avHTML, title, text, href) {
   const b = $('#banner'); b.innerHTML = `${avHTML}<span><b>${esc(title)}</b><span>${esc(text)}</span></span>`; b.dataset.href = href; b.hidden = false;
+  $('#live').textContent = `New message from ${title}. ${text}`;
   requestAnimationFrame(() => b.classList.add('on')); clearTimeout(bannerT); bannerT = setTimeout(hideBanner, 5200);
 }
 function hideBanner() { const b = $('#banner'); b.classList.remove('on'); setTimeout(() => { b.hidden = true; }, 450); }
@@ -410,28 +449,35 @@ function deliverWelcome() {
 }
 function scheduleInvite() { if (P.invite) return; P.invite = {state: 'pending', due: Date.now() + (window.CREW_FAST ? 2600 : 14000)}; save(); armInvite(); }
 function armInvite() { if (P.invite && P.invite.state === 'pending') setTimeout(deliverInvite, Math.max(500, P.invite.due - Date.now())); }
-/* Dani says the gig is in three weeks, so he invites you to one that is: your own pick if it falls in that window, else the best fit near you. */
+/* The voice note says the concert is in three weeks, so the invite goes to one that is (18 to 24 days out): your own pick if it falls in
+   that window, else the best fit in your city, then your country, then the nearest good fit anywhere in Europe. If nothing at all is in the
+   window (only possible when the full list did not load), the invite is written instead and does not mention three weeks. */
+const km = (a, b) => { const R = Math.PI / 180, x = (b[1] - a[1]) * R * Math.cos((a[0] + b[0]) * R / 2), y = (b[0] - a[0]) * R; return Math.hypot(x, y) * 6371; };
 function inviteConcert() {
   const T = tasteCtx(), city = myCity(), cc = ccOf(city), day = 864e5, now = Date.now();
   const iso = n => { const x = new Date(now + n * day); return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`; };
-  const lo = iso(16), hi = iso(26), mid = now + 21 * day;
-  if (P.pc.date >= lo && P.pc.date <= hi) return P.pc;
+  const lo = iso(18), hi = iso(24), mid = now + 21 * day, inWin = e => !e.end && e.date >= lo && e.date <= hi;
+  if (inWin(P.pc)) return {c: P.pc, timed: true};
   const val = e => (e._a && T.mine.has(e._a) ? 8 : 0) + (e.genre !== 'Other' && T.genres.has(e.genre) ? 4 : 0) + (2 - prom(e)) * 3 - Math.abs(new Date(e.date + 'T12:00:00') - mid) / day / 10;
-  const pool = f => EVENTS.filter(e => !e.titleOnly && !e.end && e.date >= lo && e.date <= hi && f(e)).sort((a, b) => val(b) - val(a));
-  return pool(e => e.city === city)[0] || pool(e => e.country === cc)[0] || P.pc;
+  const pool = EVENTS.filter(e => !e.titleOnly && inWin(e)), best = (f, v = val) => pool.filter(f).sort((a, b) => v(b) - v(a))[0];
+  const here = CITIES[city + '|' + cc], far = e => { const p = CITIES[e.city + '|' + e.country]; return here && p ? km(here, p) : 2500; };
+  const c = best(e => e.city === city) || best(e => e.country === cc) || best(() => true, e => val(e) - far(e) / 120);
+  return c ? {c, timed: true} : {c: P.pc, timed: false};
 }
 async function deliverInvite() {
   if (!P.invite || P.invite.state !== 'pending' || !P.pc) return;
   await loadData();
   if (!P.invite || P.invite.state !== 'pending' || !P.pc) return;
-  const c = pick(inviteConcert()), dani = daniFor(c);
+  const found = inviteConcert(), c = pick(found.c), dani = daniFor(c), spoken = found.timed && !!VOICES[dani.vid];
   const pct = score(dani, c).pct;
-  P.invite = {state: 'sent', cid: c.id, c, dani};
-  P.threads.push({id: 'dani', kind: 'invite', pid: 'dani', name: dani.name, col: dani.col, cid: c.id, artist: c.artist, venue: c.venue || '', c, p: Object.assign({}, dani, {pct}), ts: Date.now(), unread: 1, msgs: [{who: 'sys', t: `Preview: ${dani.name} is an example profile. Real invites open with sign-ups.`}, ...(dani.voice ? [{who: 'them', type: 'voice'}] : [{who: 'them', t: 'I’m outside the venue!'}, {who: 'them', t: 'I know it’s in three weeks. I wanted to be first.'}, {who: 'them', t: 'Is that normal? I think it’s normal.'}]), {who: 'them', type: 'invite', pct}]});
+  const opening = spoken ? [{who: 'them', type: 'voice', v: dani.vid}] : [{who: 'them', t: 'I’m outside the venue!'}, {who: 'them', t: found.timed ? 'I know it’s in three weeks. I wanted to be first.' : 'I know it’s early. I wanted to be first.'}, {who: 'them', t: 'Is that normal? I think it’s normal.'}];
+  if (c.city && c.city !== myCity()) opening.push({who: 'them', t: `It’s in ${c.city}. I’ve already checked the trains.`});
+  P.invite = {state: 'sent', cid: c.id, c, dani, timed: found.timed};
+  P.threads.push({id: 'dani', kind: 'invite', pid: 'dani', name: dani.name, cid: c.id, artist: c.artist, venue: c.venue || '', c, p: Object.assign({}, dani, {pct}), ts: Date.now(), unread: 1, msgs: [{who: 'sys', t: `Preview: ${dani.name} is an example profile. Real invites open with sign-ups.`}, ...opening, {who: 'them', type: 'invite', pct}]});
   save(); log('invite_received', {c: c.id, a: c.artist}); badge(true);
   if (cur === 'messages') renderInbox();
   if (cur === 'match') renderMatch();
-  banner(av(dani), dani.name, dani.voice ? 'Sent you a voice note' : 'Invited you to a concert', 'thread/dani');
+  banner(av(dani), dani.name, spoken ? 'Sent you a voice note' : 'Invited you to a concert', 'thread/dani');
 }
 function answerInvite(yes) {
   const t = thread('dani'); if (!t || !P.invite || P.invite.state !== 'sent') return;
@@ -445,10 +491,10 @@ function answerInvite(yes) {
 }
 function voiceUI() {
   const v = $('.voice'); if (!v) return;
-  const playing = !audio.paused && !audio.ended, ratio = audio.currentTime / (audio.duration || VOICE.duration);
-  $('.play', v).innerHTML = playing ? I_PAUSE : I_PLAY; $('.play', v).setAttribute('aria-label', playing ? 'Pause voice note' : 'Play voice note');
+  const playing = !audio.paused && !audio.ended, ratio = audio.currentTime / (audio.duration || curV.duration);
+  $('.play', v).innerHTML = playing ? I_PAUSE : I_PLAY; $('.play', v).setAttribute('aria-label', (playing ? 'Pause voice note' : 'Play voice note') + ' from ' + ((thread(curParam) || {}).name || ''));
   const bars = $$('.bars i', v); bars.forEach((b, i) => b.classList.toggle('on', audio.currentTime > 0 && i / bars.length < ratio));
-  $('time', v).textContent = mmss(audio.currentTime > 0 ? Math.max(0, (audio.duration || VOICE.duration) - audio.currentTime) : VOICE.duration);
+  $('time', v).textContent = mmss(audio.currentTime > 0 ? Math.max(0, (audio.duration || curV.duration) - audio.currentTime) : curV.duration);
 }
 ['play', 'pause', 'timeupdate'].forEach(ev => audio.addEventListener(ev, voiceUI));
 audio.addEventListener('ended', () => { audio.currentTime = 0; voiceUI(); });
@@ -533,20 +579,44 @@ function sayHi(id, pct) {
   const c = P.pc, m = crewFor(c).find(x => x.id === id); if (!m) return;
   if (id === 'dani' && P.invite && P.invite.state === 'sent') { go('thread/dani'); return; }
   const tid = threadIdFor(m);
-  if (!thread(tid)) { P.threads.push({id: tid, kind: 'match', pid: m.id, name: m.name, col: m.col, cid: c.id, artist: c.artist, venue: c.venue || '', c: pick(c), p: Object.assign({}, m, {pct}), ts: Date.now(), unread: 0, msgs: [{who: 'sys', t: `Preview chat: ${m.name} is an example profile. Real matches open with sign-ups.`}, {who: 'sys', t: 'Be kind, meet in public, and tell a friend your plans.'}]}); log('chat_start', {m: id, pct, meet: P.meet}); }
+  if (!thread(tid)) { P.threads.push({id: tid, kind: 'match', pid: m.id, name: m.name, cid: c.id, artist: c.artist, venue: c.venue || '', c: pick(c), p: Object.assign({}, m, {pct}), ts: Date.now(), unread: 0, msgs: [{who: 'sys', t: `Preview chat: ${m.name} is an example profile. Real matches open with sign-ups.`}, {who: 'sys', t: 'Be kind, meet in public, and tell a friend your plans.'}]}); log('chat_start', {m: id, pct, meet: P.meet}); }
   save(); go('thread/' + tid);
 }
 function passHTML(n) {
   const c = n.pc, f = fmt(c.date), m = n.match;
-  return `<div class="pass"><img src="${photo(c)}" alt="" loading="lazy" width="960" height="600"><div class="pb"><span class="when">${esc(f.longY)}${c.time ? ', ' + esc(c.time) : ''}</span><h3>${esc(c.artist)}</h3><div class="fold"></div><dl class="kv"><div><dt>Venue</dt><dd>${esc(place(c))}</dd></div><div><dt>With</dt><dd>${esc(m.name)}, ${m.pct}% match</dd></div><div><dt>Meet</dt><dd>${esc(n.plan.point)}</dd></div><div><dt>When</dt><dd>${esc(n.plan.time)}</dd></div><div style="grid-column:1/-1"><dt>Reminder</dt><dd>${esc(f.before)}</dd></div></dl></div></div>`;
+  return `<div class="pass"><img src="${photo(c)}" alt="" loading="lazy" width="960" height="600"><div class="pb"><span class="when">${esc(f.longY)}${c.time ? ', ' + esc(c.time) : ''}</span><h3>${esc(c.artist)}</h3><div class="fold"></div><dl class="kv"><div><dt>Venue</dt><dd>${esc(place(c))}</dd></div><div><dt>With</dt><dd>${esc(m.name)}, ${m.pct}% match</dd></div><div><dt>Meet</dt><dd>${esc(n.plan.point)}</dd></div><div><dt>When</dt><dd>${esc(n.plan.time)}</dd></div></dl></div></div>`;
 }
+/* The reminder is real: a calendar file for the night, with an alert the day before, that the phone's own calendar opens. */
+const icsText = v => String(v || '').replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/([,;])/g, '\\$1');
+function icsFor(n) {
+  const c = n.pc, m = n.match, ymd = d => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`, hm = d => `${pad(d.getHours())}${pad(d.getMinutes())}00`;
+  const tm = /^(\d{1,2}):(\d{2})/.exec(c.time || ''), allDay = !tm || !!c.end;
+  let start, end, alarm;
+  if (allDay) { const a = new Date(c.date + 'T12:00:00'), b = new Date((c.end || c.date) + 'T12:00:00'); b.setDate(b.getDate() + 1); start = ';VALUE=DATE:' + ymd(a); end = ';VALUE=DATE:' + ymd(b); alarm = '-PT12H'; }   // noon the day before
+  else { const a = new Date(`${c.date}T${pad(+tm[1])}:${tm[2]}:00`), b = new Date(a.getTime() + 3 * 36e5); start = `:${ymd(a)}T${hm(a)}`; end = `:${ymd(b)}T${hm(b)}`; alarm = '-P1D'; }
+  const title = `${c.artist} with ${m.name}`, lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//CREW//Concert crew//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT',
+    `UID:crew-${String(c.id).replace(/[^A-Za-z0-9]/g, '')}-${session}@crew`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '')}`, `DTSTART${start}`, `DTEND${end}`,
+    `SUMMARY:${icsText(title)}`, `LOCATION:${icsText([c.venue, c.city, COUNTRY[c.country]].filter(Boolean).join(', '))}`,
+    `DESCRIPTION:${icsText(`Meet ${m.name}: ${n.plan.point}, ${n.plan.time.charAt(0).toLowerCase() + n.plan.time.slice(1)}.\nMeet in public and tell a friend your plans.\nPlanned with CREW.`)}`,
+    'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsText('Tomorrow: ' + title)}`, `TRIGGER:${alarm}`, 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'];
+  return lines.map(l => { const out = []; while (l.length > 70) { out.push(l.slice(0, 70)); l = ' ' + l.slice(70); } out.push(l); return out.join('\r\n'); }).join('\r\n') + '\r\n';
+}
+function addToCalendar(cid, btn) {
+  const n = allNights().find(x => x.pc.id === cid); if (!n) return;
+  const url = URL.createObjectURL(new Blob([icsFor(n)], {type: 'text/calendar;charset=utf-8'})), a = document.createElement('a');
+  a.href = url; a.download = `crew-${norm(n.pc.artist).replace(/ /g, '-').slice(0, 40) || 'concert'}.ics`; a.rel = 'noopener'; a.hidden = true;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+  log('calendar_add', {c: cid});
+  const row = btn && btn.closest('.row'), note = row ? row.nextElementSibling : $('#pass .calnote'); if (note && note.classList.contains('calnote')) note.textContent = 'Open the file to save the night in your calendar. It alerts you the day before.';
+}
+const calBtn = n => `<button class="btn sm ghost" type="button" data-cal="${esc(n.pc.id)}">Add to calendar</button>`;
 function renderPlan() {
   const c = P.pc, m = P.match;
   $('#planCrumb').textContent = `${c.artist} with ${m.name}, ${fmt(c.date).longY}`;
-  $('#planForm').hidden = !!P.plan; $('#confirmPlan').hidden = !!P.plan; $('#toNights').hidden = !P.plan; $('#reminder').hidden = !P.plan;
+  $('#planForm').hidden = !!P.plan; $('#confirmPlan').hidden = !!P.plan; $('#toNights').hidden = !P.plan; $('#planCal').hidden = !P.plan; $('#planCal').dataset.cal = c.id; $('#reminder').hidden = !P.plan;
   $('#planStatus').textContent = P.plan ? `${m.name} confirmed too. You’re going together.` : ''; $('#planStatus').classList.toggle('ok', !!P.plan);
   if (!P.plan) return;
-  $('#pass').innerHTML = passHTML({pc: P.pc, match: P.match, plan: P.plan});
+  $('#pass').innerHTML = passHTML({pc: P.pc, match: P.match, plan: P.plan}) + '<p class="fine calnote">Add it to your phone’s calendar and you’ll get an alert the day before.</p>';
   $('#warmNote').textContent = `Play ${c.artist} on the way and send it to ${m.name}.`;
   const mineA = P.artists.find(a => norm(a.name) === norm(c.artist)), sp = c.sp || (mineA && mineA.link && (mineA.link.match(/artist\/([A-Za-z0-9]{22})/) || [])[1]);
   $('#warmup').innerHTML = sp && !c.titleOnly ? `<iframe title="${esc(c.artist)} on Spotify" src="https://open.spotify.com/embed/artist/${esc(sp)}?theme=0" height="152" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>` : `<a class="btn sm ghost" href="https://open.spotify.com/search/${encodeURIComponent(c.artist)}" target="_blank" rel="noopener">Listen on Spotify</a>`;
@@ -557,24 +627,39 @@ $('#confirmPlan').addEventListener('click', () => {
   setTimeout(() => { P.plan = plan; save(); btn.disabled = false; log('plan_confirm', {c: P.pc.id, a: P.pc.artist}); if (cur === 'plan') renderPlan(); }, 1100);
 });
 function renderNights() {
-  const box = $('#nightsBody'), nights = allNights();
+  const box = $('#nightsBody'), nights = allNights(), today = todayISO();
   if (!nights.length) { box.innerHTML = `<div class="empty"><h3>No nights planned yet</h3><p>Pick a concert, find your crew and confirm a plan. Your pass will be here.</p><div class="row"><a class="btn sm" href="#gigs">Find a concert</a></div></div>`; return; }
-  box.innerHTML = nights.map(n => passHTML(n) + `<div class="row"><a class="btn sm${n.live ? '' : ' ghost'}" href="#thread/${esc(tidOf(n.match, n.pc.id))}">Message ${esc(n.match.name)}</a>${n.live ? (P.review ? '<span class="status ok" style="margin:0;align-self:center">Review sent. Thank you.</span>' : `<a class="btn sm ghost" href="#review">${n.pc.date > todayISO() ? 'Try the review' : 'How was the night?'}</a>`) : ''}</div>`).join('');
+  box.innerHTML = nights.map(n => {
+    const before = (n.pc.end || n.pc.date) > today, done = n.review && !n.review.trial, link = '#review/' + encodeURIComponent(n.pc.id);
+    const review = done ? '<span class="status ok" style="margin:0;align-self:center">Review saved. Thank you.</span>' : `<a class="btn sm ghost" href="${esc(link)}">${before ? (n.review ? 'Try the review again' : 'Try the review') : 'How was the night?'}</a>`;
+    return passHTML(n) + `<div class="row"><a class="btn sm" href="#thread/${esc(tidOf(n.match, n.pc.id))}">Message ${esc(n.match.name)}</a>${before ? calBtn(n) : ''}${review}</div><p class="fine calnote"></p>`;
+  }).join('');
 }
 const rv = {went: null, comfort: null, music: null, again: null};
+const revNight = () => { const all = allNights(); return all.find(n => n.pc.id === curParam) || all.find(n => n.live) || null; };
 function renderReview() {
-  $('#revCrumb').textContent = `${P.pc.artist} with ${P.match.name}`;
-  $('#revNote').hidden = P.pc.date <= todayISO();
+  const n = revNight();
+  $('#revCrumb').textContent = `${n.pc.artist} with ${n.match.name}`;
+  $('#revNote').hidden = (n.pc.end || n.pc.date) <= todayISO();
   const chip = (id, key, opts) => { $(id).innerHTML = opts.map(([v, l]) => `<button class="chip" type="button" data-rk="${key}" data-rv="${v}" aria-pressed="${String(rv[key]) === String(v)}">${l}</button>`).join(''); };
   chip('#rWent', 'went', [['yes', 'Yes'], ['no', 'No']]); chip('#rAgain', 'again', [['yes', 'Yes'], ['maybe', 'Maybe'], ['no', 'No']]);
   chip('#rComfort', 'comfort', [1, 2, 3, 4, 5].map(n => [n, n])); chip('#rMusic', 'music', [1, 2, 3, 4, 5].map(n => [n, n]));
 }
+let lastReview = null;
 $('#sendReview').addEventListener('click', () => {
-  if (!rv.went || !rv.comfort || !rv.music || !rv.again) { $('#eReview').textContent = 'Answer the four questions to send your review'; return; }
-  $('#eReview').textContent = ''; P.review = Object.assign({}, rv, {text: $('#rText').value.trim()}); save();
-  log('review', {went: rv.went, comfort: +rv.comfort, music: +rv.music, again: rv.again});
+  const n = revNight(); if (!n) return;
+  if (!rv.went || !rv.comfort || !rv.music || !rv.again) { $('#eReview').textContent = 'Answer the four questions to save your review'; return; }
+  const trial = (n.pc.end || n.pc.date) > todayISO(), review = Object.assign({}, rv, {text: $('#rText').value.trim(), trial});
+  $('#eReview').textContent = ''; if (n.live) P.review = review; else n.review = review; save();
+  log('review', {went: rv.went, comfort: +rv.comfort, music: +rv.music, again: rv.again, trial});
+  lastReview = {trial, artist: n.pc.artist};
   Object.assign(rv, {went: null, comfort: null, music: null, again: null}); $('#rText').value = ''; go('thanks');
 });
+function renderThanks() {
+  const t = lastReview && lastReview.trial;
+  $('#thanksTitle').textContent = t ? 'Practice review saved' : 'Thank you';
+  $('#thanksText').textContent = t ? `That was a try-out. The real review opens the morning after ${lastReview.artist}.` : 'Your review is saved with this night.';
+}
 
 /* ---------- Spotify: each visitor signs in with their own account (Authorization Code with PKCE, no server) ---------- */
 const redirectUri = () => location.origin + location.pathname.replace(/index\.html$/, '');
@@ -646,16 +731,16 @@ function stats() {
   const ev = store.get(KEY_EV, []), ses = (type, f) => new Set(ev.filter(e => e.type === type && (!f || f(e))).map(e => e.s)).size;
   const reviews = ev.filter(e => e.type === 'review'), avg = k => reviews.length ? (reviews.reduce((a, r) => a + (+r[k] || 0), 0) / reviews.length).toFixed(1) : '–';
   const per = new Map(); ev.forEach(e => { if (e.type !== 'interested' && e.type !== 'register') return; const o = per.get(e.c) || {a: e.a || e.c, taps: 0, regs: new Set()}; if (e.type === 'interested') o.taps++; else o.regs.add(e.s); per.set(e.c, o); });
-  return {visits: ses('visit'), gigs: ses('gigs'), int: ses('interested'), reg: ses('register', e => !e.again), spotTap: ses('spotify_tap'), spotOk: ses('spotify_ok'), taste: ses('taste'), mutual: ses('register', e => e.who === 'mutual'), match: ses('match_view'), chat: ses('chat_start'), welcome: ses('msg_welcome'), invite: ses('invite_received'), voice: ses('voice_play'), accept: ses('invite_accept'), decline: ses('invite_decline'), plan: ses('plan_confirm'), review: ses('review'), comfort: avg('comfort'), music: avg('music'), errors: ev.filter(e => e.type === 'form_error').length, per: [...per.values()].sort((a, b) => b.regs.size - a.regs.size || b.taps - a.taps)};
+  return {visits: ses('visit'), gigs: ses('gigs'), int: ses('interested'), reg: ses('register', e => !e.again), spotTap: ses('spotify_tap'), spotOk: ses('spotify_ok'), taste: ses('taste'), mutual: ses('register', e => e.who === 'mutual'), match: ses('match_view'), chat: ses('chat_start'), welcome: ses('msg_welcome'), invite: ses('invite_received'), voice: ses('voice_play'), accept: ses('invite_accept'), decline: ses('invite_decline'), plan: ses('plan_confirm'), cal: ses('calendar_add'), review: ses('review'), comfort: avg('comfort'), music: avg('music'), errors: ev.filter(e => e.type === 'form_error').length, per: [...per.values()].sort((a, b) => b.regs.size - a.regs.size || b.taps - a.taps)};
 }
-const ROWS = s => [['Opened the app', s.visits], ['Opened the concert list', s.gigs], ['Tapped a concert', s.int], ['Registered with a concert', s.reg], ['Tapped Connect Spotify', s.spotTap], ['Spotify import worked', s.spotOk], ['Added their taste', s.taste], ['Chose mutual friends only', s.mutual], ['Saw their matches', s.match], ['Started a chat', s.chat], ['Got the welcome message', s.welcome], ['Got the invite', s.invite], ['Played the voice note', s.voice], ['Accepted the invite', s.accept], ['Declined the invite', s.decline], ['Confirmed plans', s.plan], ['Reviewed the night', s.review]];
+const ROWS = s => [['Opened the app', s.visits], ['Opened the concert list', s.gigs], ['Tapped a concert', s.int], ['Registered with a concert', s.reg], ['Tapped Connect Spotify', s.spotTap], ['Spotify import worked', s.spotOk], ['Added their taste', s.taste], ['Chose mutual friends only', s.mutual], ['Saw their matches', s.match], ['Started a chat', s.chat], ['Got the welcome message', s.welcome], ['Got the invite', s.invite], ['Played the voice note', s.voice], ['Accepted the invite', s.accept], ['Declined the invite', s.decline], ['Confirmed plans', s.plan], ['Added the night to their calendar', s.cal], ['Reviewed the night', s.review]];
 function renderTeam() {
   const s = stats(), base = Math.max(s.visits, 1), pc = n => Math.round(n / base * 100);
   $('#funnel').innerHTML = ROWS(s).map(([l, n]) => `<div class="fr"><span>${l}</span><span class="v">${n} (${pc(n)}%)</span><span class="bx"><i style="width:${Math.min(100, pc(n))}%"></i></span></div>`).join('');
   const earlier = new Set(store.get(KEY_EV, []).filter(e => e.v && e.v !== VERSION).map(e => e.s)).size;
-  $('#teamNote').textContent = earlier ? `Includes ${plural(earlier, 'tester', 'testers')} from the earlier version of the site.` : '';
+  $('#teamNote').textContent = earlier ? `Includes ${plural(earlier, 'tester', 'testers')} from the earlier version of the app.` : '';
   $('#conv').textContent = pc(s.reg) + '%'; $('#spotKpi').textContent = `${s.spotTap} of ${s.visits}`; $('#comfortKpi').textContent = s.comfort === '–' ? '–' : s.comfort + ' / 5';
-  $('#perConcert').innerHTML = s.per.length ? s.per.map(x => `<tr><td>${esc(x.a)}</td><td>${x.taps}</td><td>${x.regs.size}</td></tr>`).join('') : '<tr><td colspan="3">No taps yet. Hand the phone to your first tester.</td></tr>';
+  $('#perConcert').innerHTML = s.per.length ? s.per.map(x => `<tr><td>${esc(x.a)}</td><td>${x.taps}</td><td>${x.regs.size}</td></tr>`).join('') : '<tr><td colspan="3">No taps yet.</td></tr>';
 }
 $('#newTester').addEventListener('click', () => { newSession(); P = blank(); save(); spotNote = null; badge(); go('home'); });
 $('#copy').addEventListener('click', async () => {
@@ -682,11 +767,11 @@ function guard(n, p) {
   if (['done', 'match'].includes(n) && !P.registered) return [P.email ? 'people' : 'join', ''];
   if (n === 'thread' && !thread(p)) return ['messages', ''];
   if (n === 'plan' && !(P.pc && P.match)) return [P.pc && P.registered ? 'match' : 'gigs', ''];
-  if (n === 'review' && !(P.plan && P.match && P.pc)) return ['nights', ''];
+  if (n === 'review' && !allNights().some(x => p ? x.pc.id === p : x.live)) return ['nights', ''];
   return [n, p];
 }
 const parent = () => ({join: 'gigs', music: inFlow() ? 'join' : 'foryou', people: 'music', done: 'gigs', match: 'gigs', thread: ['match', 'nights', 'messages'].includes(hKeys[hIdx - 1]) ? hKeys[hIdx - 1] : 'messages', plan: P.match && thread(threadIdFor(P.match)) ? 'thread/' + threadIdFor(P.match) : 'match', review: 'nights', thanks: 'nights', team: 'home'}[cur] || 'home');
-const RENDER = {home: renderHome, gigs: () => { once('gigs'); renderGigs(); }, foryou: renderForYou, messages: renderInbox, nights: renderNights, join: renderJoin, music: renderMusic, people: renderPeople, done: renderDone, match: renderMatch, thread: () => renderThread(curParam), plan: renderPlan, review: renderReview, team: renderTeam};
+const RENDER = {home: renderHome, gigs: () => { once('gigs'); renderGigs(); }, foryou: renderForYou, messages: renderInbox, nights: renderNights, join: renderJoin, music: renderMusic, people: renderPeople, done: renderDone, match: renderMatch, thread: () => renderThread(curParam), plan: renderPlan, review: renderReview, thanks: renderThanks, team: renderTeam};
 function route() {
   const raw = (location.hash || '#home').slice(1), [n0, ...rest] = raw.split('?')[0].split('/');
   let param = ''; try { param = decodeURIComponent(rest.join('/')); } catch (e) {}
@@ -698,18 +783,22 @@ function route() {
   const depth = x => TABS.includes(x) ? 0 : 1 + ORDER.indexOf(x), same = cur === n && curParam === p;
   const anim = cur === null || same ? '' : depth(n) > depth(cur) ? 'push' : depth(n) < depth(cur) ? 'pop' : 'fade';
   if (cur === 'thread' && n !== 'thread') audio.pause();
+  if (cur === 'home' && n !== 'home') resetHero();
   if (n !== 'thread') $('#main').style.paddingBottom = '';
+  const first = cur === null;
   $$('.view').forEach(v => v.classList.remove('on', 'push', 'pop', 'fade'));
   const v = $('#v-' + n); v.classList.add('on'); if (anim) v.classList.add(anim);
   cur = n; curParam = p;
   { const sh = history.state && history.state.sheet; if (!sh) hideSheet(); else if ($('#sheet').hidden) openSheet(sh, true); }
   const pushed = !TABS.includes(n);
   document.body.classList.toggle('pushed', pushed); document.body.classList.toggle('chatting', n === 'thread');
-  $('#back').hidden = !pushed; $('#barTitle').textContent = v.dataset.title || '';
+  $('#back').hidden = !pushed; $('#barTitle').textContent = v.dataset.title || '';   // a chat sets its own (name and picture) when it renders
   $$('[data-tab]').forEach(a => { const on = a.dataset.tab === n; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   document.title = (v.dataset.title && n !== 'home' ? v.dataset.title + ' | ' : '') + 'CREW | Find your concert crew';
   if (n === 'home' || n === 'gigs') once('visit');
   (RENDER[n] || (() => {}))();
+  /* Keyboard and screen-reader users land on the new screen's heading instead of being left at the top of the page. */
+  if (!first && !same && $('#sheet').hidden) { const h = $('h1', v) || v; h.setAttribute('tabindex', '-1'); h.focus({preventScroll: true}); }
   if (pendingScroll) { const t = document.getElementById(pendingScroll); pendingScroll = null; if (t) { t.scrollIntoView(); return; } }
   if (!same && n !== 'thread') window.scrollTo(0, 0);
 }
@@ -727,14 +816,14 @@ let rT = null; window.addEventListener('resize', () => { clearTimeout(rT); rT = 
 document.addEventListener('click', e => {
   const sc = e.target.closest('[data-scroll]'); if (sc) pendingScroll = sc.dataset.scroll;
   const sb = e.target.closest('.search'); if (sb && !e.target.closest('input,button')) $('input', sb).focus();
-  const ql = e.target.closest('[data-q]'); if (ql) { setQuery('', false); setQuery(ql.dataset.q, true); return; }
+  const ql = e.target.closest('[data-q]'); if (ql) { setQuery(''); setQuery(ql.dataset.q, 'exact' in ql.dataset ? 'exact' : 'name'); return; }
   const t = e.target.closest('button'); if (!t) return;
   const d = t.dataset;
   if (d.gig) openSheet(d.gig);
-  else if (d.city) { const [c, cc] = d.city.split('|'); Object.assign(F, {cc, city: c, q: '', qName: false, prev: null, mine: false, n: 30}); go('gigs'); }
+  else if (d.city) { const [c, cc] = d.city.split('|'); Object.assign(F, {cc, city: c, q: '', qMode: '', prev: null, mine: false, n: 30}); go('gigs'); }
   else if (d.genre) { F.genre = d.genre; F.n = 30; log('filter', {g: F.genre}); renderGigs(); }
   else if ('mine' in d) { F.mine = !F.mine; F.n = 30; renderGigs(); }
-  else if ('clear' in d) { Object.assign(F, {cc: '', city: '', month: '', genre: 'All', q: '', qName: false, prev: null, mine: false, n: 30}); renderGigs(); }
+  else if ('clear' in d) { Object.assign(F, {cc: '', city: '', month: '', genre: 'All', q: '', qMode: '', prev: null, mine: false, n: 30}); renderGigs(); }
   else if (t.id === 'gigMore') { F.n += 30; renderGigs(); }
   else if (d.add) { addArtist(d.add, 'picked'); $('#artistIn').value = ''; renderMusic(); }
   else if (d.rm) { P.artists.splice(+d.rm, 1); save(); renderMusic(); }
@@ -746,6 +835,7 @@ document.addEventListener('click', e => {
   else if (d.thread) go('thread/' + d.thread);
   else if (d.op) send(d.op);
   else if (d.inv) answerInvite(d.inv === 'accept');
+  else if (d.cal) addToCalendar(d.cal, t);
   else if (t.classList.contains('play')) { if (audio.paused) { audio.play().catch(() => {}); once('voice_play'); } else audio.pause(); }
   else if (d.rk) { rv[d.rk] = d.rv; if (rv.went && rv.comfort && rv.music && rv.again) $('#eReview').textContent = ''; renderReview(); }
   else if (t.id === 'sheetClose') closeSheet();
@@ -760,6 +850,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Tab' && !$('#sheet').hidden) { const f = $$('a[href]:not([hidden]),button:not([hidden])', $('#sheet')); if (!f.length) return; const first = f[0], last = f[f.length - 1]; if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); } }
 });
 { const s = $('#sheet'); let y0 = null; s.addEventListener('touchstart', e => { y0 = s.scrollTop <= 0 ? e.touches[0].clientY : null; }, {passive: true}); s.addEventListener('touchmove', e => { if (y0 === null) return; const dy = e.touches[0].clientY - y0; if (dy > 0) s.style.transform = `translateY(${dy}px)`; }, {passive: true}); s.addEventListener('touchend', e => { if (y0 === null) return; const dy = e.changedTouches[0].clientY - y0; y0 = null; if (dy > 90) closeSheet(); else s.style.transform = ''; }); }
+$('#skip').addEventListener('click', () => { const v = $('.view.on'), h = (v && $('h1', v)) || v || $('#main'); h.setAttribute('tabindex', '-1'); h.focus(); });
 $('#compose').addEventListener('submit', e => { e.preventDefault(); send($('#msgIn').value); $('#msgIn').value = ''; });
 $('#msgIn').addEventListener('focus', () => setTimeout(() => window.scrollTo(0, document.body.scrollHeight), 300));
 { const hero = $('.hero'), hs = $('#heroSearch'), hc = $('#heroClear');
@@ -768,13 +859,13 @@ $('#msgIn').addEventListener('focus', () => setTimeout(() => window.scrollTo(0, 
   hs.addEventListener('blur', () => setTimeout(mode, 180));
   hs.addEventListener('input', () => { mode(); clearTimeout(heroT); heroT = setTimeout(heroSearch, 120); });
   hc.addEventListener('click', () => { hs.value = ''; heroSearch(); hs.blur(); mode(); }); }
-$('#fQ').addEventListener('input', () => { clearTimeout(heroT); heroT = setTimeout(() => { setQuery($('#fQ').value.trim(), false); const pos = document.activeElement === $('#fQ'); renderGigs(); if (pos) $('#fQ').focus(); }, 160); });
-$('#fClear').addEventListener('click', () => { $('#fQ').value = ''; setQuery('', false); renderGigs(); });
+$('#fQ').addEventListener('input', () => { clearTimeout(heroT); heroT = setTimeout(() => { setQuery($('#fQ').value.trim()); const pos = document.activeElement === $('#fQ'); renderGigs(); if (pos) $('#fQ').focus(); }, 160); });
+$('#fClear').addEventListener('click', () => { $('#fQ').value = ''; setQuery(''); renderGigs(); $('#fQ').focus(); });
 $('#gRetry').addEventListener('click', () => { dataP = null; FAILED = false; renderGigs(); loadData(); });
 $('#fCountry').addEventListener('change', e => { F.cc = e.target.value; F.city = ''; F.n = 30; renderGigs(); });
 $('#fCity').addEventListener('change', e => { const [c, cc] = e.target.value.split('|'); F.city = c || ''; if (cc) F.cc = cc; F.n = 30; renderGigs(); });
 $('#fMonth').addEventListener('change', e => { F.month = e.target.value; F.n = 30; renderGigs(); });
-mapTap($('#homeMap'), k => { const [c, cc] = k.split('|'); Object.assign(F, {cc, city: c, q: '', qName: false, prev: null, mine: false, n: 30}); go('gigs'); });
+mapTap($('#homeMap'), k => { const [c, cc] = k.split('|'); Object.assign(F, {cc, city: c, q: '', qMode: '', prev: null, mine: false, n: 30}); go('gigs'); });
 
 /* ---------- start ---------- */
 const ret = spotifyReturn();

@@ -27,6 +27,7 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<button class="skip" type="button" id="skip">Skip to content</button>
 <header class="bar" id="bar">
   <button class="iconbtn" id="back" type="button" aria-label="Back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
   <a class="logo" href="#home" aria-label="CREW home"><svg viewBox="0 0 34 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" class="m1"/><circle cx="22" cy="12" r="9.5" class="m2"/></svg><span>CREW</span></a>
@@ -42,7 +43,7 @@
     <div class="hero-txt">
       <h1>Find your concert crew.</h1>
       <p class="lead">New in town? Meet people who love your artists and are going to the same concert.</p>
-      <div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="heroSearch" type="search" placeholder="Search an artist you love" aria-label="Search an artist you love" autocomplete="off" enterkeyhint="search"><button class="clear" type="button" id="heroClear" aria-label="Clear search" hidden>×</button></div>
+      <div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="heroSearch" type="text" role="searchbox" inputmode="search" placeholder="Search an artist you love" aria-label="Search an artist you love" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button class="clear" type="button" id="heroClear" aria-label="Clear search" hidden>×</button></div>
       <div class="hero-results" id="heroResults" aria-live="polite"></div>
       <a class="btn glow" href="#gigs" id="heroCta">See concerts</a>
       <p class="fine" id="heroCount"></p>
@@ -53,46 +54,42 @@
     <div class="sec-head"><h2>Next up in Madrid</h2><a class="link" href="#gigs">See all</a></div>
     <div class="rail" id="nextUp"></div>
 
-    <div class="sec-head"><h2>Cities</h2></div>
-    <div class="chips wrapchips" id="cityChips"></div>
-
     <div class="mapsec">
       <div><h2 id="mapTitle">Concerts across Europe</h2><p class="muted" id="mapCaption">Tap a city to see its concerts.</p></div>
       <div class="mapbox"><canvas id="homeMap" role="img" aria-label="Map of Europe with a dot for every city that has concerts"></canvas></div>
     </div>
+    <div class="chips scroll" id="cityChips" role="group" aria-label="Cities with the most concerts"></div>
 
-    <div class="sec-head only-new"><h2>How it works</h2></div>
-    <ol class="steps only-new">
-      <li><b>Pick a concert</b><span>Real concerts in your city and across Europe. Tap the one you don’t want to miss.</span></li>
-      <li><b>Bring your music</b><span>Connect your Spotify, or pick a few artists in 20 seconds.</span></li>
-      <li><b>Meet your match</b><span>People going to the same concert, ranked by how well your taste matches.</span></li>
-      <li><b>Plan the night</b><span>Chat, agree where to meet, get a reminder, rate the night after.</span></li>
-    </ol>
-
-    <div class="feature only-new">
-      <img src="img/friends.webp" alt="" loading="lazy" decoding="async" width="1080" height="1350">
+    <div class="how only-new">
       <div>
-        <h2>Matched on the music you both play</h2>
-        <p class="muted">Shared artists count most, then the genres you both play, then whether they love the headliner. You see the number before you say hi.</p>
-        <div class="demo" id="ringDemo"></div>
+        <h2>How it works</h2>
+        <ol class="steps">
+          <li><b>Pick a concert</b><span>Real concerts in your city and across Europe.</span></li>
+          <li><b>Bring your music</b><span>Connect your Spotify, or pick a few artists in 20 seconds.</span></li>
+          <li><b>Meet your match</b><span>See who else is going, ranked by the artists and genres you both play. You see the number before you say hi.</span></li>
+          <li><b>Plan the night</b><span>Chat, agree where to meet, and add it to your calendar.</span></li>
+        </ol>
       </div>
+      <figure class="shot">
+        <img src="img/friends.webp" alt="" loading="lazy" decoding="async" width="1080" height="1350">
+        <figcaption id="ringDemo"></figcaption>
+      </figure>
     </div>
 
-    <div class="feature rev only-new" id="home-safety">
-      <img src="img/venue.webp" alt="" loading="lazy" decoding="async" width="960" height="600">
-      <div>
-        <h2>Safety, built in</h2>
-        <ul class="ticks">
-          <li><b>21+ only.</b> Everyone confirms their age before they join.</li>
-          <li><b>Friends of friends.</b> Choose to meet only people who know someone you know.</li>
-          <li><b>ID before you meet.</b> We’ll check ID before your first real meet-up, never at sign-up.</li>
-          <li><b>Plans in public.</b> Meet at the venue or next to it, with a reminder for both of you.</li>
-        </ul>
-      </div>
+    <div class="note-card only-new" id="home-safety">
+      <h3>Safety, built in</h3>
+      <ul class="ticks">
+        <li><b>21+ only.</b> Everyone confirms their age before they join.</li>
+        <li><b>Friends of friends.</b> Choose to meet only people who know someone you know.</li>
+        <li><b>ID before you meet.</b> We’ll check ID before your first real meet-up, never at sign-up.</li>
+        <li><b>Plans in public.</b> Meet at the venue or next to it, at a time you both confirm.</li>
+      </ul>
     </div>
-
-    <div class="note-card"><h3>Early access</h3><p>CREW is opening in Madrid first. Until sign-ups open, the people you see are example profiles, so you can try the whole night from first hello to the morning after.</p></div>
-    <div class="note-card" id="home-privacy"><h3>Your data</h3><p>During early access your profile and messages stay on your phone. Nothing is sent to us. If you connect Spotify, your browser reads your top artists once to match you. We never post anything and we don’t keep your Spotify login. You can remove CREW any time under Apps in your Spotify account.</p></div>
+    <div class="note-card" id="home-privacy">
+      <h3>Early access and your data</h3>
+      <p>CREW is opening in Madrid first. Until sign-ups open, the people you see are example profiles, so you can try the whole night from first hello to the morning after.</p>
+      <p>Your profile and messages stay on this phone; nothing is sent to us. If you connect Spotify, your browser reads your top artists once. We never post, we don’t keep your login, and you can remove CREW under Apps in your Spotify account.</p>
+    </div>
     <details class="credits"><summary>Where the concerts come from</summary><div id="credits"></div></details>
     <p class="foot">CREW. Made in Madrid, 2026.</p>
   </div>
@@ -104,7 +101,7 @@
     <p class="muted" id="gCount"></p>
     <div class="note-card" id="gNote" hidden><p>The full list didn’t load, so you’re seeing Madrid only.</p><div class="row"><button class="btn sm ghost" type="button" id="gRetry">Try again</button></div></div>
     <div class="filters" id="filters">
-      <div class="search sm"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="fQ" type="search" placeholder="Artist, venue or city" aria-label="Search by artist, venue or city" autocomplete="off" enterkeyhint="search"><button class="clear" type="button" id="fClear" aria-label="Clear search" hidden>×</button></div>
+      <div class="search sm"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="fQ" type="text" role="searchbox" inputmode="search" placeholder="Artist, venue or city" aria-label="Search by artist, venue or city" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button class="clear" type="button" id="fClear" aria-label="Clear search" hidden>×</button></div>
       <div class="two">
         <select class="chip sel" id="fCountry" aria-label="Country"></select>
         <select class="chip sel" id="fCity" aria-label="City"></select>
@@ -161,7 +158,7 @@
   </div>
 </section>
 
-<section class="view pushed" id="v-people" data-title="Who you’d go with">
+<section class="view pushed" id="v-people" data-title="Preferences">
   <div class="wrap narrow">
     <div class="prog"><i class="on"></i><i class="on"></i><i class="on"></i></div>
     <h1 class="screen-title">Who would you feel safe going with?</h1>
@@ -185,7 +182,7 @@
   </div>
 </section>
 
-<section class="view pushed" id="v-match" data-title="Your crew">
+<section class="view pushed" id="v-match" data-title="Who’s going">
   <div class="photo-head" id="matchHead"></div>
   <div class="wrap narrow">
     <p class="fine tag">Early access preview: these are example profiles.</p>
@@ -208,7 +205,7 @@
   </div>
 </section>
 
-<section class="view pushed" id="v-plan" data-title="Plan the night">
+<section class="view pushed" id="v-plan" data-title="Your plan">
   <div class="wrap narrow">
     <h1 class="screen-title">Plan the night</h1>
     <p class="muted" id="planCrumb"></p>
@@ -221,7 +218,7 @@
       <div id="pass"></div>
       <div class="note-card"><h3>Warm up together</h3><p id="warmNote"></p><div id="warmup"></div></div>
     </div>
-    <div class="actions"><button class="btn glow wide" type="button" id="confirmPlan">Confirm plans</button><a class="btn glow wide" href="#nights" id="toNights" hidden>Go to My nights</a></div>
+    <div class="actions"><button class="btn glow wide" type="button" id="confirmPlan">Confirm plans</button><button class="btn glow" type="button" id="planCal" hidden>Add to calendar</button><a class="btn ghost" href="#nights" id="toNights" hidden>My nights</a></div>
   </div>
 </section>
 
@@ -229,32 +226,32 @@
   <div class="wrap narrow">
     <h1 class="screen-title">How was the night?</h1>
     <p class="muted" id="revCrumb"></p>
-    <p class="fine" id="revNote" hidden>The review opens the morning after the concert. In early access you can try it now.</p>
+    <p class="fine" id="revNote" hidden>The review opens the morning after the concert. You can try it now; a try-out doesn’t count as your review.</p>
     <div class="field"><span class="lbl">Did you go together?</span><div class="chips wrapchips" id="rWent"></div></div>
     <div class="field"><span class="lbl">How comfortable did you feel? (1 to 5)</span><div class="chips wrapchips" id="rComfort"></div></div>
     <div class="field"><span class="lbl">How well did your music taste match? (1 to 5)</span><div class="chips wrapchips" id="rMusic"></div></div>
     <div class="field"><span class="lbl">Would you go to another concert together?</span><div class="chips wrapchips" id="rAgain"></div></div>
     <div class="field"><label for="rText">What would make it better? (optional)</label><textarea class="in area" id="rText"></textarea></div>
     <p class="err" id="eReview" role="alert"></p>
-    <div class="actions"><button class="btn glow wide" type="button" id="sendReview">Send review</button></div>
+    <div class="actions"><button class="btn glow wide" type="button" id="sendReview">Save review</button></div>
   </div>
 </section>
 
 <section class="view pushed" id="v-thanks" data-title="">
   <div class="wrap narrow center">
     <img class="round" src="img/crowd.webp" alt="" loading="lazy" decoding="async" width="1080" height="1350">
-    <h1 class="screen-title">Thank you</h1>
-    <p class="lead">Reviews like yours are how we learn what makes a good night out.</p>
+    <h1 class="screen-title" id="thanksTitle">Thank you</h1>
+    <p class="lead" id="thanksText">Your review is saved with this night.</p>
     <div class="actions"><a class="btn glow wide" href="#gigs">Find your next concert</a></div>
   </div>
 </section>
 
-<section class="view pushed" id="v-team" data-title="Team view">
+<section class="view pushed" id="v-team" data-title="Team">
   <div class="wrap">
-    <h1 class="screen-title">Team view</h1>
-    <p class="muted">Counts every tester on this device. Success, decided before testing: at least 3 of 5 testers register and pick a concert.</p>
+    <h1 class="screen-title">Early-access results</h1>
+    <p class="muted">Everything here is counted on this device only. Target set before testing: at least 3 of 5 testers sign up and pick a concert.</p>
     <p class="fine" id="teamNote"></p>
-    <div class="kpis"><div class="kpi">Visitor to registered<b id="conv">0%</b></div><div class="kpi">Tapped Connect Spotify<b id="spotKpi">0 of 0</b></div><div class="kpi">Comfort after the night<b id="comfortKpi">–</b></div></div>
+    <div class="kpis"><div class="kpi">Visitors who signed up<b id="conv">0%</b></div><div class="kpi">Tapped Connect Spotify<b id="spotKpi">0 of 0</b></div><div class="kpi">Comfort after the night<b id="comfortKpi">–</b></div></div>
     <div class="funnel" id="funnel"></div>
     <h3>Interest per concert</h3>
     <div class="tablewrap"><table><thead><tr><th>Concert</th><th>Taps</th><th>Sign-ups</th></tr></thead><tbody id="perConcert"></tbody></table></div>
@@ -296,6 +293,7 @@
 </div>
 
 <button class="banner" id="banner" type="button" hidden></button>
+<div class="sr" id="live" aria-live="polite"></div>
 <audio id="audio" preload="none" src="audio/invite.mp3"></audio>
 <script src="app.js" defer></script>
 </body>
