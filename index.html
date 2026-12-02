@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CREW · Find your concert crew in Madrid</title>
+<meta name="description" content="New in Madrid? Find fans who love the artists you love and are going to the same concert. Match by music taste, plan the night, go together.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CREW · Find your concert crew in Madrid">
+<meta property="og:description" content="Match with fans going to the same gig, by music taste. Plan the night and go together.">
+<meta name="theme-color" content="#e8186f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23e8186f'/%3E%3Cpath d='M44 22a14 14 0 1 0 0 20' fill='none' stroke='%23fff' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a gig poster you can live a whole night through
+   IDEA riso gig poster + ticket stubs; each step of the night is a new stub
+   PICTURE hero ticket with "+1" stub; later the match card and the reminder ticket carry the page
+   COLOUR paper white, ink, fluo pink #e8186f, riso blue #1f4fff; night: ink ground, same inks
+   TYPE Big Shoulders Display (poster) + Instrument Sans (text)
+   LAYOUT one calm column for steps on phones; calendar and matches as card grids on laptops */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101119);--paper:light-dark(#f4f2ee,#1b1d2a);--ink:light-dark(#141414,#f3f1ec);--soft:light-dark(#4a4a52,#b9b8c4);--pink:light-dark(#e8186f,#ff5c9e);--blue:light-dark(#1f4fff,#7f9bff);--line:light-dark(#d9d6cf,#33364a);--bad:light-dark(#c4122f,#ff7a8c);--good:light-dark(#0b7a43,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(16px,5vw);border-bottom:2px solid var(--ink)}
+.logo{font:900 30px/1 "Big Shoulders Display",Impact,sans-serif;letter-spacing:.02em;color:var(--ink);text-decoration:none}
+.logo b{color:var(--pink)}
+.nav{display:flex;gap:26px;margin-left:auto;margin-right:18px}
+.nav a{color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+.nav a:hover{color:var(--pink)}
+@media(max-width:760px){.nav{display:none}}
+.safety{margin-top:44px}
+.safe{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:16px}
+.safe div{border:2px solid var(--ink);border-radius:14px;padding:18px}
+.privacy{margin-top:44px;max-width:760px}.privacy h2{margin-bottom:8px}.privacy p{color:var(--soft);margin:8px 0 0}
+.warm iframe{display:block;width:100%;border:0;border-radius:12px;margin-top:10px}
+.safe b{display:block;font:900 23px/1.1 "Big Shoulders Display",sans-serif;text-transform:uppercase;margin-bottom:6px}
+.night{display:grid;gap:14px;margin-top:16px}
+.fnav{display:flex;flex-wrap:wrap;gap:18px}
+main{max-width:1120px;margin:0 auto;padding:0 max(16px,4vw) 56px}
+h1,h2,h3{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:900;line-height:1.02;margin:0;text-wrap:balance;text-transform:uppercase}
+h1{font-size:clamp(46px,9vw,92px)}
+h2{font-size:clamp(32px,5vw,48px)}
+h3{font-size:28px}
+.hero{display:grid;gap:28px;padding:32px 0 8px;align-items:center}
+@media(min-width:860px){.hero{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}}
+.hero h1 span{color:var(--pink)}
+.lead{font-size:18px;max-width:34em;color:var(--soft);margin:14px 0 22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 22px;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font:700 16px/1.2 "Instrument Sans",sans-serif;cursor:pointer;text-decoration:none;text-align:center}
+.btn.pink{background:var(--pink);border-color:var(--pink);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.small{min-height:44px;padding:8px 16px;font-size:15px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.chipbtn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.note{font-size:14px;color:var(--soft);margin:10px 0 0}
+.ticketwrap{max-width:460px;justify-self:center;width:100%}
+.ticketwrap svg{width:100%;height:auto;display:block}
+.steps{display:grid;gap:14px;margin:36px 0 8px;padding:0;list-style:none}
+@media(min-width:720px){.steps{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.steps li{background:var(--paper);border-radius:14px;padding:18px}
+.steps b{display:block;font:900 23px/1.1 "Big Shoulders Display",sans-serif;text-transform:uppercase;margin-bottom:6px}
+.steps .n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;margin-bottom:10px}
+.trust{display:flex;flex-wrap:wrap;gap:8px 18px;margin:18px 0 0;padding:14px 0;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);font-weight:600}
+.trust span{white-space:nowrap}
+.trust span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--pink);margin-right:8px}
+.sechead{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px;padding:30px 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
+.chipbtn{min-height:40px;padding:6px 14px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);font:600 15px "Instrument Sans",sans-serif;cursor:pointer}
+.chipbtn[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.card{display:grid;grid-template-columns:72px minmax(0,1fr);background:var(--paper);border-radius:14px;overflow:hidden}
+.date{background:var(--blue);color:#fff;display:grid;place-content:center;text-align:center;padding:10px 4px;font-family:"Big Shoulders Display",sans-serif;font-weight:900;line-height:1}
+.date .d{font-size:36px}.date .m{font-size:18px;text-transform:uppercase}.date .w{font:600 12px/1.3 "Instrument Sans",sans-serif;opacity:.9;margin-top:4px}
+.card .body{padding:14px 14px 14px 16px;display:flex;flex-direction:column;gap:4px}
+.artist{font:900 26px/1.05 "Big Shoulders Display",sans-serif;text-transform:uppercase}
+.venue{color:var(--soft);font-size:15px}
+.tag{align-self:flex-start;font-size:13px;font-weight:600;border:1.5px solid var(--ink);border-radius:999px;padding:2px 10px}
+.fit{font-size:14px;font-weight:700;color:var(--pink)}
+.going{font-size:13px;color:var(--soft)}
+.card .btn{align-self:flex-start;margin-top:8px}
+.sheet{position:fixed;inset:auto 0 0 0;background:var(--bg);border-top:3px solid var(--ink);padding:22px max(16px,5vw) 26px;box-shadow:0 -10px 30px rgba(0,0,0,.18);transform:translateY(105%);visibility:hidden;transition:transform .25s ease;z-index:5}
+.sheet.on{transform:none;visibility:visible}
+.sheet h3{margin:0 0 6px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.panel{max-width:600px;margin:26px auto 0}
+.crumb{font-size:14px;color:var(--soft);margin:0 0 8px}
+.bar3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 14px}
+.bar3 i{height:6px;border-radius:3px;background:var(--line)}
+.bar3 i.on{background:var(--pink)}
+.field{margin:18px 0 0}
+label.l,.l{display:block;font-weight:700;margin-bottom:6px}
+input[type=email],input[type=text],select,textarea{width:100%;font:16px "Instrument Sans",sans-serif;padding:12px 14px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);color:var(--ink);min-height:48px}
+textarea{min-height:90px;resize:vertical}
+.check{display:flex;gap:12px;align-items:flex-start;margin-top:16px;cursor:pointer}
+.check input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--pink);flex:none}
+.err{color:var(--bad);font-size:14px;font-weight:600;margin-top:6px}
+.err:empty{display:none}
+.opt{display:flex;gap:12px;align-items:flex-start;border:2px solid var(--line);border-radius:12px;padding:14px;margin-top:10px;cursor:pointer}
+.opt input{width:20px;height:20px;margin-top:3px;accent-color:var(--pink);flex:none}
+.opt:has(input:checked){border-color:var(--pink);background:color-mix(in srgb,var(--pink) 8%,var(--bg))}
+.opt b{display:block}
+.box{background:var(--paper);border-radius:12px;padding:14px 16px;margin-top:16px;font-size:15px}
+.spot{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border:2px solid var(--ink);border-radius:14px;padding:16px}
+.spot b{font-size:18px}
+.status{font-size:14px;margin-top:10px;font-weight:600}
+.status:empty{display:none}
+.picked{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--ink);color:var(--bg);border-radius:999px;padding:5px 8px 5px 12px;font-size:14px;font-weight:600}
+.pill button{border:0;background:transparent;color:inherit;font-size:18px;line-height:1;cursor:pointer;width:24px;height:24px}
+.pill.src-spotify{background:var(--blue);color:#fff}
+.sugg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sugg button{min-height:36px;border:1.5px dashed var(--ink);background:transparent;color:var(--ink);border-radius:999px;padding:4px 12px;font:600 14px "Instrument Sans",sans-serif;cursor:pointer}
+.done{text-align:center;padding-top:16px}
+.stamp{display:inline-block;transform:rotate(-4deg);border:4px solid var(--pink);color:var(--pink);border-radius:12px;padding:8px 18px;font:900 34px/1 "Big Shoulders Display",sans-serif;text-transform:uppercase;margin-bottom:16px}
+.matches{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));margin-top:10px}
+.mcard{background:var(--paper);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.mtop{display:flex;gap:12px;align-items:center}
+.av{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:#fff;font:900 24px "Big Shoulders Display",sans-serif;flex:none}
+.mname{font:900 26px/1 "Big Shoulders Display",sans-serif;text-transform:uppercase}
+.pct{font:900 54px/1 "Big Shoulders Display",sans-serif;color:var(--pink)}
+.pct small{font:600 14px "Instrument Sans",sans-serif;color:var(--soft);display:block}
+.badge{font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;align-self:flex-start}
+.badge.mut{background:color-mix(in srgb,var(--good) 18%,var(--bg));color:var(--good)}
+.badge.none{background:var(--line);color:var(--soft)}
+.sample{font-size:12px;color:var(--soft)}
+.chatbox{border:2px solid var(--ink);border-radius:16px;overflow:hidden;margin-top:14px}
+.chathead{display:flex;gap:12px;align-items:center;padding:12px 14px;border-bottom:2px solid var(--ink)}
+.msgs{padding:14px;display:flex;flex-direction:column;gap:8px;min-height:240px;max-height:46vh;overflow-y:auto;background:var(--paper)}
+.msg{max-width:80%;padding:9px 13px;border-radius:16px;font-size:15px}
+.msg.me{align-self:flex-end;background:var(--pink);color:#fff;border-bottom-right-radius:4px}
+.msg.them{align-self:flex-start;background:var(--bg);border-bottom-left-radius:4px}
+.msg.sys{align-self:center;background:transparent;color:var(--soft);font-size:13px}
+.compose{display:flex;gap:8px;padding:10px;border-top:2px solid var(--ink)}
+.compose input{min-height:44px}
+.ticket{background:var(--blue);color:#fff;border-radius:16px;padding:22px;position:relative;margin-top:16px}
+.perf{border-top:3px dotted rgba(255,255,255,.75);margin:18px -22px 16px}
+.ticket h3{font-size:34px}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin-top:12px}
+.kv dt{opacity:.85}.kv dd{margin:0;font-weight:700}
+.scale{display:flex;gap:8px;flex-wrap:wrap}
+.scale button{width:48px;height:48px;border-radius:12px;border:2px solid var(--ink);background:transparent;color:var(--ink);font:700 18px "Instrument Sans",sans-serif;cursor:pointer}
+.scale button[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#fff}
+footer{border-top:2px solid var(--ink);padding:18px max(16px,5vw);font-size:14px;color:var(--soft);display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between}
+footer a{color:inherit}
+.view{display:none}.view.on{display:block}
+.funnel{margin-top:18px;display:grid;gap:10px}
+.fr{display:grid;grid-template-columns:minmax(10em,15em) minmax(0,1fr) 5em;gap:10px;align-items:center}
+.fr .bar{height:24px;background:var(--paper);border-radius:6px;overflow:hidden}
+.fr .bar i{display:block;height:100%;background:var(--blue)}
+.fr.key .bar i{background:var(--pink)}
+.fr .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.big{font:900 clamp(48px,9vw,84px)/1 "Big Shoulders Display",sans-serif;color:var(--pink)}
+.kpis{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));margin-top:10px}
+.kpi{background:var(--paper);border-radius:14px;padding:16px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:10px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+@media(max-width:600px){.fr{grid-template-columns:minmax(0,1fr) 4.5em}.fr .bar{grid-column:1/-1;order:3}}
+@media(prefers-reduced-motion:reduce){.sheet{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><a class="logo" href="#home" aria-label="CREW home">CR<b>E</b>W</a><nav class="nav" aria-label="Main"><a href="#home-how">How it works</a><a href="#calendar">Concerts</a><a href="#home-safety">Safety</a></nav><a class="btn small pink" id="hdrCta" href="#calendar">Get early access</a></header>
+<main>
+
+<section class="view" id="v-home">
+  <div class="hero">
+    <div>
+      <h1>New city. Your music. <span>Find your concert crew.</span></h1>
+      <p class="lead">Meet people in Madrid who love the artists you love and are going to the same gigs. Connect Spotify and we match you by taste. 21+ only.</p>
+      <a class="btn pink" href="#calendar">Get a sneak peek at the concert calendar</a>
+      <p class="note">No sign-up needed to look.</p>
+    </div>
+    <div class="ticketwrap" aria-hidden="true">
+      <svg viewBox="0 0 460 360">
+        <defs><pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="#fff" opacity=".35"/></pattern></defs>
+        <g transform="rotate(7 320 95)"><rect x="196" y="20" width="244" height="150" rx="14" fill="var(--blue)"/><rect x="196" y="20" width="244" height="150" rx="14" fill="url(#dots)"/>
+          <text x="318" y="96" text-anchor="middle" font-family="Big Shoulders Display" font-weight="900" font-size="66" fill="#fff">92%</text>
+          <text x="318" y="124" text-anchor="middle" font-family="Instrument Sans" font-weight="700" font-size="15" fill="#fff">TASTE MATCH</text></g>
+        <g transform="rotate(-5 200 245)"><rect x="18" y="150" width="360" height="190" rx="16" fill="var(--pink)"/><rect x="18" y="150" width="360" height="190" rx="16" fill="url(#dots)"/>
+          <line x1="296" y1="162" x2="296" y2="328" stroke="#fff" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>
+          <text x="40" y="190" font-family="Instrument Sans" font-weight="700" font-size="14" fill="#fff">ADMIT TWO · FRI 29 JAN</text>
+          <text x="40" y="246" font-family="Big Shoulders Display" font-weight="900" font-size="46" fill="#fff">EDITORS</text>
+          <text x="40" y="276" font-family="Instrument Sans" font-weight="600" font-size="17" fill="#fff">Sala La Riviera, Madrid</text>
+          <g fill="#fff" id="code"></g>
+          <text x="337" y="256" text-anchor="middle" font-family="Big Shoulders Display" font-weight="900" font-size="30" fill="#fff" transform="rotate(-90 337 246)">GA</text></g>
+      </svg>
+    </div>
+  </div>
+  <ul class="steps" id="home-how">
+    <li><span class="n">1</span><b>Pick a gig</b>Real concerts coming to Madrid. Tap the ones you don’t want to miss.</li>
+    <li><span class="n">2</span><b>Bring your taste</b>Connect Spotify, or pick a few artists in 20 seconds.</li>
+    <li><span class="n">3</span><b>Meet your match</b>Fans going to the same show, ranked by how well your taste matches.</li>
+    <li><span class="n">4</span><b>Plan the night</b>Chat, pick a meeting point, get a reminder, rate the night after.</li>
+  </ul>
+  <div class="safety" id="home-safety">
+    <h2>Safety, built in</h2>
+    <div class="safe">
+      <div><b>21+ only</b>Everyone confirms they’re 21 or older before they can join.</div>
+      <div><b>Mutual friends</b>Choose to meet only people you share friends with.</div>
+      <div><b>ID before you meet</b>We check ID before your first meet-up. Never at sign-up.</div>
+      <div><b>Plans in public</b>Meet at the venue or a bar next to it, with a reminder for both of you.</div>
+    </div>
+    <div class="row"><a class="btn pink" href="#calendar">Find your next gig</a></div>
+  </div>
+  <div class="privacy" id="home-privacy">
+    <h2>Your data</h2>
+    <p>During early access your profile and answers stay on your phone. Nothing is sent to us.</p>
+    <p>If you connect Spotify, your browser reads your top artists once to match you. We never post anything and we don’t keep your Spotify login. You can remove CREW any time under Apps in your Spotify account.</p>
+  </div>
+</section>
+
+<section class="view" id="v-calendar">
+  <div class="sechead"><h2>Coming up in Madrid</h2><p class="note">Dates from the venues’ announcements. Tickets are sold by the venue.</p></div>
+  <div class="chips" id="genreChips" role="group" aria-label="Filter by genre"></div>
+  <div class="cards" id="cards"></div>
+  <p class="box" id="emptyGenre" hidden>No concerts in this genre yet. <button class="btn small ghost" type="button" id="clearGenre">Show all concerts</button></p>
+</section>
+
+<section class="view" id="v-join">
+  <div class="panel">
+    <div class="bar3"><i class="on"></i><i></i><i></i></div>
+    <p class="crumb">Step 1 of 3 · your details</p>
+    <h2 id="joinTitle">Join the list</h2>
+    <form id="joinForm" novalidate>
+      <div class="field"><label class="l" for="email">Email</label><input id="email" type="email" autocomplete="email" placeholder="name@example.com"><div class="err" id="eEmail"></div></div>
+      <div class="field"><label class="l" for="cityIn">City</label><select id="cityIn"><option value="">Choose your city</option><option>Madrid</option><option>Barcelona</option><option>Another city</option></select><div class="err" id="eCity"></div></div>
+      <label class="check" for="adult"><input id="adult" type="checkbox"><span>I’m 21 or older</span></label><div class="err" id="eAdult"></div>
+      <p class="note">Your profile stays on this phone during early access. <a href="#home-privacy">How we use your data</a></p>
+      <div class="row"><button class="btn pink" type="submit">Continue</button><a class="btn ghost" href="#calendar">Back to concerts</a></div>
+    </form>
+  </div>
+</section>
+
+<section class="view" id="v-music">
+  <div class="panel">
+    <div class="bar3"><i class="on"></i><i class="on"></i><i></i></div>
+    <p class="crumb">Step 2 of 3 · your music</p>
+    <h2>What do you listen to?</h2>
+    <div class="spot" style="margin-top:16px"><div><b>Connect your Spotify</b><div class="note" style="margin:2px 0 0">Sign in with your own account. We read your top artists once and never post anything.</div></div><button class="btn pink" type="button" id="spotBtn">Connect Spotify</button></div>
+    <p class="note" style="margin-top:8px">Early access: Spotify connections are open to invited testers. Not invited yet? Pick your artists below.</p>
+    <p class="status" id="spotStatus" role="status"></p>
+    <p class="l" style="margin-top:22px">Or pick a few artists</p>
+    <input type="text" id="artistIn" placeholder="Type an artist, e.g. Rosalía" autocomplete="off" aria-label="Search artists">
+    <div class="sugg" id="sugg"></div>
+    <div class="picked" id="picked"></div>
+    <p class="l" style="margin-top:20px">Genres you love</p>
+    <div class="chips" id="tasteGenres" role="group" aria-label="Genres you love"></div>
+    <div class="err" id="eTaste"></div>
+    <div class="row"><button class="btn pink" type="button" id="musicNext">Continue</button><a class="btn ghost" href="#join">Back</a></div>
+  </div>
+</section>
+
+<section class="view" id="v-people">
+  <div class="panel">
+    <div class="bar3"><i class="on"></i><i class="on"></i><i class="on"></i></div>
+    <p class="crumb">Step 3 of 3 · who you’d go with</p>
+    <h2>Who would you feel safe going with?</h2>
+    <div class="field"><span class="l">I’d prefer to go with</span><div class="chips" id="genderPref" role="group" aria-label="Companion gender"></div></div>
+    <div class="field"><label class="l" for="agePref">Age range</label><select id="agePref"><option value="any">No preference (21+)</option><option value="21-25">21 to 25</option><option value="26-30">26 to 30</option><option value="31-40">31 to 40</option></select></div>
+    <label class="opt" for="t-any"><input type="radio" name="who" id="t-any" value="anyone" checked><span><b>Anyone who loves the same music</b>More people to choose from.</span></label>
+    <label class="opt" for="t-mutual"><input type="radio" name="who" id="t-mutual" value="mutual"><span><b>Only people we have mutual friends with</b>Someone you can ask about them first.</span></label>
+    <label class="check" for="ig"><input id="ig" type="checkbox"><span>Connect my Instagram later to find mutual friends (optional, nothing is connected today)</span></label>
+    <p class="box">Before your first meet-up we’ll verify your ID. Not today.</p>
+    <div class="row"><button class="btn pink" id="finish" type="button">Finish</button><a class="btn ghost" href="#music">Back</a></div>
+  </div>
+</section>
+
+<section class="view" id="v-done">
+  <div class="panel done">
+    <div class="stamp">You’re in</div>
+    <h2 id="doneTitle"></h2>
+    <p class="lead" id="doneText" style="margin-inline:auto"></p>
+    <div class="row" style="justify-content:center"><a class="btn pink" href="#match">See who’s going</a><a class="btn ghost" href="#calendar">Browse more concerts</a></div>
+  </div>
+</section>
+
+<section class="view" id="v-match">
+  <div class="sechead"><div><p class="crumb" id="matchCrumb"></p><h2 id="matchTitle">We found your crew</h2></div><p class="note">Early access preview: the profiles below are examples.</p></div>
+  <div class="field" style="margin-top:0"><span class="l">When would you like to meet?</span><div class="chips" id="meetPref" role="group" aria-label="When to meet"></div></div>
+  <div class="matches" id="matches"></div>
+  <div class="box" id="noMatch" hidden></div>
+</section>
+
+<section class="view" id="v-chat">
+  <div class="panel">
+    <p class="crumb" id="chatCrumb"></p>
+    <h2 id="chatTitle">Say hi</h2>
+    <div class="chatbox">
+      <div class="chathead" id="chatHead"></div>
+      <div class="msgs" id="msgs" aria-live="polite"></div>
+      <div class="sugg" id="openers" style="padding:10px 10px 0"></div>
+      <form class="compose" id="compose"><input type="text" id="msgIn" placeholder="Write a message" aria-label="Message" autocomplete="off"><button class="btn small pink" type="submit">Send</button></form>
+    </div>
+    <div class="row"><a class="btn pink" href="#plan">Plan our meet-up</a><a class="btn ghost" href="#match">Back to matches</a></div>
+  </div>
+</section>
+
+<section class="view" id="v-plan">
+  <div class="panel">
+    <p class="crumb" id="planCrumb"></p>
+    <h2>Plan the night</h2>
+    <div class="field"><label class="l" for="meetPoint">Meeting point</label><select id="meetPoint"><option>Outside the venue entrance</option><option>A bar next to the venue</option><option>The nearest metro exit</option></select></div>
+    <div class="field"><label class="l" for="meetTime">When</label><select id="meetTime"><option>1 hour before the show</option><option>30 minutes before the show</option><option>When the doors open</option></select></div>
+    <div class="row"><button class="btn pink" type="button" id="confirmPlan">Confirm plans</button><a class="btn ghost" href="#chat">Back to chat</a></div>
+    <p class="status" id="planStatus" role="status"></p>
+    <div id="reminder" hidden>
+      <div class="ticket"><p style="margin:0;font-weight:700">Reminder · the day before</p><h3 id="remArtist"></h3>
+        <dl class="kv"><dt>Date</dt><dd id="remDate"></dd><dt>Venue</dt><dd id="remVenue"></dd><dt>Meet</dt><dd id="remMeet"></dd><dt>With</dt><dd id="remWith"></dd></dl>
+        <div class="perf"></div><p style="margin:0"><a class="btn small" href="#chat" style="background:#fff;color:#141414;border-color:#fff">Message your crew</a></p></div>
+      <div class="box warm"><b>Warm up together</b><div class="note" id="warmNote" style="margin:2px 0 0"></div><div id="warmup"></div></div>
+      <div class="row"><a class="btn" href="#nights">Go to My nights</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-nights">
+  <div class="panel">
+    <h2>My nights</h2>
+    <div class="night" id="nightList"></div>
+  </div>
+</section>
+
+<section class="view" id="v-review">
+  <div class="panel">
+    <p class="crumb" id="revCrumb"></p>
+    <h2>How was the night?</h2>
+    <div class="field"><span class="l">Did you go together?</span><div class="chips" id="rWent"></div></div>
+    <div class="field"><span class="l">How comfortable did you feel? (1 to 5)</span><div class="scale" id="rComfort"></div></div>
+    <div class="field"><span class="l">How well did your music taste match? (1 to 5)</span><div class="scale" id="rMusic"></div></div>
+    <div class="field"><span class="l">Would you go to another concert together?</span><div class="chips" id="rAgain"></div></div>
+    <div class="field"><label class="l" for="rText">What would make it better? (optional)</label><textarea id="rText"></textarea></div>
+    <div class="err" id="eReview"></div>
+    <div class="row"><button class="btn pink" type="button" id="sendReview">Submit review</button></div>
+  </div>
+</section>
+
+<section class="view" id="v-thanks">
+  <div class="panel done"><div class="stamp">Thank you</div><h2>Your review makes the next match better</h2><p class="lead" style="margin-inline:auto">Next time, we’ll weigh what you told us when we pick your crew.</p><a class="btn pink" href="#calendar">Find your next gig</a></div>
+</section>
+
+<section class="view" id="v-team">
+  <div class="sechead"><h2>Team view · funnel</h2><p class="note">Counts every tester on this device. Success, decided before testing: at least 3 of 5 testers register and pick a concert.</p></div>
+  <div class="kpis">
+    <div class="kpi">Visitor → registered with a concert<div class="big" id="conv">0%</div></div>
+    <div class="kpi">Tapped “Connect Spotify”<div class="big" id="spotKpi">0 of 0</div></div>
+    <div class="kpi">Average comfort after the night<div class="big" id="comfortKpi">–</div></div>
+  </div>
+  <div class="funnel" id="funnel"></div>
+  <h3 style="margin:28px 0 0">Interest per concert</h3>
+  <div class="scroll"><table><thead><tr><th>Concert</th><th>Interested taps</th><th>Sign-ups</th></tr></thead><tbody id="perConcert"></tbody></table></div>
+  <div class="row" style="margin-top:22px"><button class="btn pink" id="newTester" type="button">Start next tester</button><button class="btn ghost" id="copy" type="button">Copy results</button><button class="btn ghost" id="reset" type="button">Reset test data</button></div>
+  <p class="note" id="teamMsg"></p>
+  <p class="note"><a href="#home">Back to the site</a></p>
+</section>
+</main>
+
+<div class="sheet" id="sheet" role="dialog" aria-labelledby="sheetTitle">
+  <h3 id="sheetTitle">Going?</h3>
+  <p id="sheetText" style="margin:0;color:var(--soft)"></p>
+  <div class="row"><a class="btn pink" href="#join" id="sheetGo">Create my free profile</a><button class="btn ghost" type="button" id="sheetClose">Keep browsing</button></div>
+</div>
+
+<footer><span><b style="color:var(--ink)">CREW</b> · Find your concert crew · Madrid · © 2026</span><nav class="fnav" aria-label="Footer"><a href="#home-how">How it works</a><a href="#home-safety">Safety</a><a href="#calendar">Concerts</a><a href="#home-privacy">Privacy</a></nav></footer>
+
+<script>
+{
+const VERSION = 'v2';
+const GENRES = ['Indie','Rock','Pop','Urban & Latin','Electronic','Hip-hop'];
+const CONCERTS = [
+  {id:'sheepdogs', artist:'The Sheepdogs', date:'2026-12-06', venue:'Sala But', genre:'Rock', sp:'4U33udokhmKATsu8UoqUEN'},
+  {id:'caffeina', artist:'Miss Caffeina', date:'2026-12-12', venue:'Sala La Riviera', genre:'Indie', sp:'1uvhwixGrZkuT2gpQQWgYb'},
+  {id:'yungbeef', artist:'Yung Beef', date:'2026-12-19', venue:'Palacio Vistalegre', genre:'Urban & Latin', sp:'1rTUwYS38LkQTlT2fhikch'},
+  {id:'amaral', artist:'Amaral', date:'2026-12-28', venue:'Movistar Arena', genre:'Pop', sp:'4OkeTQCk0fvX6VBYpOOxDi'},
+  {id:'cupido', artist:'Cupido', date:'2026-12-29', venue:'Sala La Riviera', genre:'Indie', sp:'4cK5uxWRVJ3QOSfaBMX2Ex'},
+  {id:'durante', artist:'Carolina Durante', date:'2027-01-08', venue:'Movistar Arena', genre:'Indie', sp:'2BVE7Pqd8kxv9xEsuvoJoE'},
+  {id:'muse', artist:'Muse', date:'2027-01-19', venue:'Movistar Arena', genre:'Rock', sp:'12Chz98pHFMPJEknJQMWvI'},
+  {id:'tini', artist:'TINI', date:'2027-01-27', venue:'Movistar Arena', genre:'Urban & Latin', sp:'7vXDAI8JwjW531ouMGbfcp'},
+  {id:'editors', artist:'Editors', date:'2027-01-29', venue:'Sala La Riviera', genre:'Rock', sp:'6e9wIFWhBPHLE9bXK8gtBI'},
+  {id:'badgyal', artist:'Bad Gyal', date:'2027-02-17', venue:'Movistar Arena', genre:'Urban & Latin', sp:'4F4pp8NUW08JuXwnoxglpN'},
+  {id:'kaseo', artist:'Kase.O', date:'2027-02-27', venue:'Movistar Arena', genre:'Hip-hop', sp:'7GmXwGXJSsmWTkCyk5Twux'}
+];
+const CATALOG = {'Arctic Monkeys':'Indie','The Strokes':'Indie','Editors':'Rock','Miss Caffeina':'Indie','Carolina Durante':'Indie','Vetusta Morla':'Indie','Phoebe Bridgers':'Indie','Tame Impala':'Indie','Cupido':'Indie','Muse':'Rock','Foo Fighters':'Rock','The Sheepdogs':'Rock','Queens of the Stone Age':'Rock','Royal Blood':'Rock','Taylor Swift':'Pop','Dua Lipa':'Pop','Amaral':'Pop','Aitana':'Pop','Harry Styles':'Pop','Sabrina Carpenter':'Pop','Bad Bunny':'Urban & Latin','Rosalía':'Urban & Latin','Bad Gyal':'Urban & Latin','Yung Beef':'Urban & Latin','TINI':'Urban & Latin','Karol G':'Urban & Latin','Quevedo':'Urban & Latin','C. Tangana':'Urban & Latin','Fred again..':'Electronic','Peggy Gou':'Electronic','Bicep':'Electronic','Kendrick Lamar':'Hip-hop','Travis Scott':'Hip-hop','Kase.O':'Hip-hop','Drake':'Hip-hop','Trippie Redd':'Hip-hop','Young Thug':'Hip-hop','Lil Uzi Vert':'Hip-hop','YoungBoy Never Broke Again':'Hip-hop','A Boogie Wit da Hoodie':'Hip-hop','Don Toliver':'Hip-hop','Future':'Hip-hop','Metro Boomin':'Hip-hop','21 Savage':'Hip-hop','Burna Boy':'Urban & Latin','Rema':'Urban & Latin','Feid':'Urban & Latin','Myke Towers':'Urban & Latin','The Weeknd':'Pop','SZA':'Pop','Billie Eilish':'Pop','GIVĒON':'Pop','Overmono':'Electronic','Disclosure':'Electronic','Slayyyter':'Pop'};
+/* Sample profiles for the prototype only. Fictional people. */
+const MEMBERS = [
+  {id:'m1', name:'Marta', age:24, from:'Lisbon', g:'woman', artists:['Editors','Arctic Monkeys','The Strokes','Muse','Vetusta Morla'], going:['editors','muse','durante'], mutual:2, col:'#e8186f'},
+  {id:'m2', name:'Lucas', age:27, from:'São Paulo', g:'man', artists:['Muse','Foo Fighters','Royal Blood','Queens of the Stone Age','The Sheepdogs'], going:['muse','sheepdogs','editors'], mutual:0, col:'#1f4fff'},
+  {id:'m3', name:'Aisha', age:23, from:'Dubai', g:'woman', artists:['Bad Bunny','Rosalía','TINI','Karol G','Dua Lipa'], going:['tini','badgyal'], mutual:1, col:'#7a3cff'},
+  {id:'m4', name:'Tom', age:29, from:'Manchester', g:'man', artists:['Editors','Muse','Arctic Monkeys','Tame Impala','Royal Blood'], going:['editors','muse'], mutual:3, col:'#0b7a43'},
+  {id:'m5', name:'Sofía', age:22, from:'Bogotá', g:'woman', artists:['Cupido','Aitana','Miss Caffeina','Carolina Durante','Rosalía'], going:['cupido','caffeina','durante'], mutual:1, col:'#d2551b'},
+  {id:'m6', name:'Jonah', age:25, from:'Berlin', g:'man', artists:['Fred again..','Peggy Gou','Bicep','Tame Impala','Bad Gyal'], going:['badgyal','yungbeef'], mutual:0, col:'#00838f'},
+  {id:'m7', name:'Léa', age:26, from:'Paris', g:'woman', artists:['Phoebe Bridgers','The Strokes','Arctic Monkeys','Miss Caffeina','Amaral'], going:['caffeina','amaral','editors'], mutual:2, col:'#b0127a'},
+  {id:'m8', name:'Omar', age:31, from:'Cairo', g:'man', artists:['Kendrick Lamar','Travis Scott','Kase.O','Yung Beef','Bad Bunny'], going:['yungbeef','badgyal','kaseo'], mutual:1, col:'#5b4636'},
+  {id:'m9', name:'Dani', age:23, from:'Seville', g:'man', artists:['Travis Scott','Young Thug','Don Toliver','Quevedo','Kase.O'], going:['kaseo','yungbeef'], mutual:1, col:'#c2185b'},
+  {id:'m10', name:'Nadia', age:25, from:'Lagos', g:'woman', artists:['Burna Boy','Rema','Travis Scott','SZA','Drake'], going:['kaseo','badgyal'], mutual:2, col:'#00695c'}
+];
+const byId = Object.fromEntries(CONCERTS.map(c => [c.id, c]));
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const store = { get(k, d){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
+const KEY_EV = 'crew2-events', KEY_P = 'crew2-profile', KEY_SES = 'crew2-session';
+let session = (() => { try { return sessionStorage.getItem(KEY_SES); } catch(e){ return null; } })();
+const newSession = () => { session = 'T' + Date.now().toString(36); try { sessionStorage.setItem(KEY_SES, session); } catch(e){} };
+if (!session) newSession();
+const blank = () => ({s:session, picked:null, email:'', city:'', adult:false, artists:[], genres:[], gender:'any', age:'any', who:'anyone', ig:false, registered:false, meet:'either', match:null, chat:[], plan:null, review:null});
+let P = store.get(KEY_P, null);
+if (!P || P.s !== session) P = blank();
+const save = () => store.set(KEY_P, P);
+const log = (type, extra={}) => { const ev = store.get(KEY_EV, []); ev.push(Object.assign({type, s:session, v:VERSION, t:Date.now()}, extra)); store.set(KEY_EV, ev); };
+const once = (type, extra) => { const ev = store.get(KEY_EV, []); if (!ev.some(e => e.s === session && e.type === type)) log(type, extra); };
+const fmt = iso => { const d = new Date(iso + 'T12:00:00'); return {d:d.getDate(), m:d.toLocaleString('en-GB',{month:'short'}), w:d.toLocaleString('en-GB',{weekday:'short'}), long:d.toLocaleDateString('en-GB',{weekday:'long', day:'numeric', month:'long'}), before:new Date(d.getTime()-864e5).toLocaleDateString('en-GB',{weekday:'long', day:'numeric', month:'long'})}; };
+const genreOf = a => CATALOG[a] || 'Other';
+const tasteGenres = () => [...new Set([...P.genres, ...P.artists.map(a => a.g || genreOf(a.name)).filter(g => g && g !== 'Other')])];
+const hasTaste = () => P.artists.length || P.genres.length;
+const initials = n => n.split(/\s+/).map(x => x[0]).join('').slice(0,2).toUpperCase();
+
+{ const g = $('#code'); let x = 40, s = 7, html = ''; while (x < 276) { s = s * 16807 % 2147483647; const w = 1 + s % 4; html += `<rect x="${x}" y="296" width="${w}" height="26"/>`; x += w + 2 + (s >> 3) % 3; } g.innerHTML = html; }
+
+/* ---------- matching ---------- */
+function score(m, concert){
+  const mine = new Set(P.artists.map(a => a.name.toLowerCase()));
+  const theirs = m.artists.map(a => a.toLowerCase());
+  const shared = m.artists.filter(a => mine.has(a.toLowerCase()));
+  const tg = new Set(tasteGenres()), mg = new Set(m.artists.map(genreOf));
+  const gUnion = new Set([...tg, ...mg]), gShared = [...tg].filter(g => mg.has(g));
+  const genreSim = gUnion.size ? gShared.length / gUnion.size : 0;
+  const likesHeadliner = theirs.includes(concert.artist.toLowerCase()) ? 1 : 0;
+  const s = .55 * Math.min(1, shared.length / 4) + .30 * genreSim + .15 * likesHeadliner;
+  return {pct: Math.max(12, Math.min(98, Math.round(100 * s))), shared};
+}
+function matchesFor(cid){
+  const c = byId[cid];
+  const [lo, hi] = P.age === 'any' ? [21, 99] : P.age.split('-').map(Number);
+  return MEMBERS.filter(m => m.going.includes(cid))
+    .filter(m => m.age >= lo && m.age <= hi)
+    .filter(m => P.gender === 'any' || m.g === P.gender)
+    .filter(m => P.who !== 'mutual' || m.mutual > 0)
+    .map(m => Object.assign({m}, score(m, c)))
+    .sort((a, b) => b.pct - a.pct || b.m.mutual - a.m.mutual);
+}
+const sampleGoing = cid => MEMBERS.filter(m => m.going.includes(cid)).length;
+
+/* ---------- calendar ---------- */
+let genreFilter = 'All';
+function fitFor(c){
+  if (!hasTaste()) return '';
+  const a = P.artists.find(x => x.name.toLowerCase() === c.artist.toLowerCase());
+  if (a) return `You listen to ${c.artist}`;
+  if (tasteGenres().includes(c.genre)) return `Matches your taste: ${c.genre}`;
+  return '';
+}
+function renderGenreChips(){
+  $('#genreChips').innerHTML = ['All', ...GENRES.filter(g => CONCERTS.some(c => c.genre === g))].map(g => `<button class="chipbtn" type="button" data-genre="${esc(g)}" aria-pressed="${g === genreFilter}">${esc(g)}</button>`).join('');
+}
+function renderCards(){
+  renderGenreChips();
+  let list = CONCERTS.filter(c => genreFilter === 'All' || c.genre === genreFilter);
+  if (hasTaste()) list = [...list].sort((a, b) => (fitFor(b) ? 1 : 0) - (fitFor(a) ? 1 : 0));
+  $('#emptyGenre').hidden = list.length > 0;
+  $('#cards').innerHTML = list.map(c => { const f = fmt(c.date), fit = fitFor(c); return `<article class="card">
+    <div class="date"><span class="d">${f.d}</span><span class="m">${esc(f.m)}</span><span class="w">${esc(f.w)}</span></div>
+    <div class="body"><span class="artist">${esc(c.artist)}</span><span class="venue">${esc(c.venue)}</span><span class="tag">${esc(c.genre)}</span>
+    ${fit ? `<span class="fit">${esc(fit)}</span>` : ''}
+    <button class="btn small interest" type="button" data-id="${esc(c.id)}">Find a crew</button></div></article>`; }).join('');
+}
+
+/* ---------- sheet ---------- */
+function openSheet(id){
+  const c = byId[id]; P.picked = id; save(); log('interested', {c:id});
+  $('#sheetTitle').textContent = `Going to ${c.artist}?`;
+  $('#sheetText').textContent = P.registered ? `We’ll add ${c.artist} to your nights and look for your crew.` : `Find fans who are going too. Create your free profile: it takes about a minute.`;
+  $('#sheetGo').textContent = P.registered ? 'See who’s going' : 'Create my free profile';
+  $('#sheetGo').setAttribute('href', P.registered ? '#match' : '#join');
+  if (P.registered) log('register', {c:id, again:true});
+  $('#sheet').classList.add('on'); $('#sheetGo').focus();
+}
+const closeSheet = () => $('#sheet').classList.remove('on');
+
+/* ---------- step 1 ---------- */
+$('#joinForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const email = $('#email').value.trim(), city = $('#cityIn').value, adult = $('#adult').checked;
+  const okEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+  $('#eEmail').textContent = okEmail ? '' : 'Enter an email like name@example.com';
+  $('#eCity').textContent = city ? '' : 'Choose your city';
+  $('#eAdult').textContent = adult ? '' : 'You need to be 21 or older to join';
+  if (!okEmail || !city || !adult) { log('form_error'); return; }
+  Object.assign(P, {email, city, adult}); save();
+  location.hash = 'music';
+});
+
+/* ---------- step 2: taste ---------- */
+function renderTaste(){
+  $('#picked').innerHTML = P.artists.map((a, i) => `<span class="pill src-${esc(a.src)}">${a.link ? `<a href="${esc(a.link)}" style="color:inherit">${esc(a.name)}</a>` : esc(a.name)}<button type="button" data-rm="${i}" aria-label="Remove ${esc(a.name)}">×</button></span>`).join('');
+  $('#tasteGenres').innerHTML = GENRES.map(g => `<button class="chipbtn" type="button" data-tg="${esc(g)}" aria-pressed="${P.genres.includes(g)}">${esc(g)}</button>`).join('');
+  renderSugg();
+  renderSpotNote();
+}
+function addArtist(name, src, link, g){
+  name = String(name || '').trim(); if (!name || name.length > 60) return;
+  if (P.artists.some(a => a.name.toLowerCase() === name.toLowerCase())) return;
+  P.artists.push(Object.assign({name, src}, link && /^https:\/\/open\.spotify\.com\//.test(link) ? {link} : {}, g ? {g} : {})); save();
+}
+function renderSugg(){
+  const q = $('#artistIn').value.trim().toLowerCase();
+  const have = new Set(P.artists.map(a => a.name.toLowerCase()));
+  let names = Object.keys(CATALOG).filter(n => !have.has(n.toLowerCase()));
+  names = q ? names.filter(n => n.toLowerCase().includes(q)).slice(0, 8) : names.filter(n => CONCERTS.some(c => c.artist === n)).slice(0, 8);
+  const extra = q && !names.some(n => n.toLowerCase() === q) && !have.has(q) ? `<button type="button" data-add="${esc($('#artistIn').value.trim())}">Add “${esc($('#artistIn').value.trim())}”</button>` : '';
+  $('#sugg').innerHTML = names.map(n => `<button type="button" data-add="${esc(n)}">+ ${esc(n)}</button>`).join('') + extra;
+}
+$('#artistIn').addEventListener('input', renderSugg);
+$('#artistIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const v = $('#artistIn').value.trim(); if (v) { const hit = Object.keys(CATALOG).find(n => n.toLowerCase() === v.toLowerCase()); addArtist(hit || v, 'picked'); $('#artistIn').value = ''; renderTaste(); } } });
+
+/* ---------- Spotify: each visitor signs in with their own account (Authorization Code with PKCE, no server) ---------- */
+const SPOTIFY_CLIENT_ID = '__SPOTIFY_CLIENT_ID__';
+const SPOTIFY_SCOPES = 'user-top-read user-read-recently-played';
+const KEY_OAUTH = 'crew-spotify-oauth';
+const spotifyReady = /^[0-9a-f]{32}$/i.test(SPOTIFY_CLIENT_ID);
+const redirectUri = () => location.origin + location.pathname.replace(/index\.html$/, '');
+const b64url = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const randomString = n => { const a = new Uint8Array(n); crypto.getRandomValues(a); return b64url(a).slice(0, n); };
+const GENRE_RULES = [[/latin|reggaet|urbano|dembow|flamenco|cumbia|bachata|salsa|afrobeat|afroswing|afropop|amapiano|dancehall|corrido/, 'Urban & Latin'], [/hip hop|hip-hop|rap|trap|drill|grime/, 'Hip-hop'], [/house|techno|electro|edm|dance|drum and bass|dubstep|uk garage|trance/, 'Electronic'], [/indie|alternative|shoegaze|dream pop|bedroom|post-punk|new wave/, 'Indie'], [/rock|metal|punk|grunge|blues/, 'Rock'], [/pop|r&b|soul/, 'Pop']];
+const mapGenre = list => { for (const g of list || []) { const t = String(g).toLowerCase(); for (const [re, name] of GENRE_RULES) if (re.test(t)) return name; } return ''; };
+let spotNote = null;
+function renderSpotNote(){
+  const st = $('#spotStatus'); if (!st) return;
+  st.textContent = spotNote ? spotNote.text : '';
+  st.style.color = spotNote && spotNote.kind === 'ok' ? 'var(--good)' : '';
+  $('#spotBtn').disabled = !!(spotNote && spotNote.kind === 'busy');
+}
+async function connectSpotify(){
+  log('spotify_tap');
+  if (!spotifyReady) { spotNote = {kind:'info', text:'Spotify connection opens soon. Pick a few artists below for now.'}; renderSpotNote(); return; }
+  try {
+    const verifier = randomString(64);
+    const challenge = b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
+    const state = randomString(16);
+    save();
+    localStorage.setItem(KEY_OAUTH, JSON.stringify({verifier, state, session, t:Date.now()}));
+    location.assign('https://accounts.spotify.com/authorize?' + new URLSearchParams({response_type:'code', client_id:SPOTIFY_CLIENT_ID, scope:SPOTIFY_SCOPES, redirect_uri:redirectUri(), code_challenge_method:'S256', code_challenge:challenge, state}));
+  } catch(e) { spotNote = {kind:'info', text:'This browser can’t connect Spotify. Pick a few artists below instead.'}; renderSpotNote(); log('spotify_fail', {code:'browser'}); }
+}
+function spotifyReturn(){
+  const qs = new URLSearchParams(location.search);
+  if (!qs.has('code') && !qs.has('error')) return;
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY_OAUTH) || 'null'); localStorage.removeItem(KEY_OAUTH); } catch(e) {}
+  if (saved && saved.session) { session = saved.session; try { sessionStorage.setItem(KEY_SES, session); } catch(e) {} const p = store.get(KEY_P, null); P = p && p.s === session ? p : blank(); }
+  history.replaceState(null, '', location.pathname + '#music');
+  if (qs.get('error')) { spotNote = {kind:'info', text: qs.get('error') === 'access_denied' ? 'Spotify wasn’t connected. No problem: pick a few artists below.' : 'Spotify didn’t connect this time. Pick a few artists below, or try again.'}; log('spotify_fail', {code:qs.get('error')}); return; }
+  if (!saved || qs.get('state') !== saved.state || Date.now() - saved.t > 15 * 60e3) { spotNote = {kind:'info', text:'That Spotify sign-in expired. Tap Connect Spotify to try again.'}; log('spotify_fail', {code:'state'}); return; }
+  spotNote = {kind:'busy', text:'Reading your top artists on Spotify…'};
+  readSpotify(qs.get('code'), saved.verifier);
+}
+async function readSpotify(code, verifier){
+  try {
+    const r = await fetch('https://accounts.spotify.com/api/token', {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:new URLSearchParams({grant_type:'authorization_code', code, redirect_uri:redirectUri(), client_id:SPOTIFY_CLIENT_ID, code_verifier:verifier})});
+    if (!r.ok) throw {code:'token_' + r.status};
+    const token = (await r.json()).access_token;
+    const api = async path => { const res = await fetch('https://api.spotify.com/v1' + path, {headers:{Authorization:'Bearer ' + token}}); if (!res.ok) throw {code:'api_' + res.status}; return res.json(); };
+    const found = new Map();
+    const take = a => { if (a && a.name && !found.has(a.name.toLowerCase())) found.set(a.name.toLowerCase(), {name:a.name, link:(a.external_urls || {}).spotify || '', g:mapGenre(a.genres)}); };
+    for (const range of ['medium_term', 'short_term', 'long_term']) { if (found.size >= 8) break; ((await api('/me/top/artists?limit=10&time_range=' + range)).items || []).forEach(take); }
+    if (found.size < 3) ((await api('/me/player/recently-played?limit=50')).items || []).forEach(it => take(it && it.track && it.track.artists && it.track.artists[0]));
+    let first = ''; try { first = String((await api('/me')).display_name || '').trim().split(/\s+/)[0]; } catch(e) {}
+    const top = [...found.values()].slice(0, 8);
+    if (!top.length) { spotNote = {kind:'info', text:'Spotify is connected, but there’s no listening history yet. Pick a few artists below.'}; log('spotify_fail', {code:'empty'}); }
+    else {
+      top.forEach(a => addArtist(a.name, 'spotify', a.link, a.g));
+      top.forEach(a => { if (a.g && !P.genres.includes(a.g)) P.genres.push(a.g); });
+      save();
+      spotNote = {kind:'ok', text:`${first ? 'Hi ' + first + '. ' : ''}We added the ${top.length} artist${top.length === 1 ? '' : 's'} you play most on Spotify.`};
+      log('spotify_ok', {n:top.length});
+    }
+  } catch(e) {
+    const c = (e && e.code) || 'network';
+    spotNote = {kind:'info', text: c === 'api_403' ? 'Spotify connections are invite-only while CREW is in early access, and this account isn’t on the list yet. Pick a few artists below: it takes 20 seconds.' : c === 'api_429' ? 'Spotify is busy right now. Pick a few artists below, or try again in a minute.' : 'Spotify didn’t answer this time. Pick a few artists below, or try again.'};
+    log('spotify_fail', {code:c});
+  }
+  if (location.hash === '#music') renderTaste(); else renderSpotNote();
+}
+$('#spotBtn').addEventListener('click', connectSpotify);
+$('#musicNext').addEventListener('click', () => {
+  if (!hasTaste()) { $('#eTaste').textContent = 'Pick at least one artist or genre, or connect Spotify'; log('form_error', {step:'music'}); return; }
+  $('#eTaste').textContent = '';
+  log('taste', {spotify: P.artists.filter(a => a.src === 'spotify').length, picked: P.artists.filter(a => a.src === 'picked').length, genres: P.genres.length});
+  location.hash = 'people';
+});
+
+/* ---------- step 3: people ---------- */
+const GENDER = [['any','No preference'],['woman','Women'],['man','Men']];
+function renderPeople(){
+  $('#genderPref').innerHTML = GENDER.map(([v, l]) => `<button class="chipbtn" type="button" data-gp="${v}" aria-pressed="${P.gender === v}">${l}</button>`).join('');
+  $('#agePref').value = P.age; document.querySelector(`input[name=who][value=${P.who === 'mutual' ? 'mutual' : 'anyone'}]`).checked = true; $('#ig').checked = P.ig;
+}
+$('#finish').addEventListener('click', () => {
+  P.age = $('#agePref').value; P.who = document.querySelector('input[name=who]:checked').value; P.ig = $('#ig').checked; P.registered = true; save();
+  log('register', {c:P.picked, who:P.who, ig:P.ig, gender:P.gender, age:P.age});
+  location.hash = 'done';
+});
+
+/* ---------- done ---------- */
+function renderDone(){
+  const c = byId[P.picked]; const f = fmt(c.date);
+  $('#doneTitle').textContent = `${c.artist} · ${f.long}`;
+  const taste = P.artists.slice(0, 3).map(a => a.name).join(', ') || tasteGenres().join(', ');
+  $('#doneText').textContent = `Your crew for ${c.artist} is forming. We matched your taste (${taste}) with fans who are going too.`;
+}
+
+/* ---------- match ---------- */
+const MEET = [['before','Before the show'],['at','At the show'],['either','Either is fine']];
+function renderMatch(){
+  const c = byId[P.picked], f = fmt(c.date);
+  $('#matchCrumb').textContent = `${c.artist} · ${f.long} · ${c.venue}`;
+  $('#meetPref').innerHTML = MEET.map(([v, l]) => `<button class="chipbtn" type="button" data-meet="${v}" aria-pressed="${P.meet === v}">${l}</button>`).join('');
+  const list = matchesFor(P.picked).slice(0, 3);
+  once('match_view', {c:P.picked, n:list.length});
+  $('#noMatch').hidden = list.length > 0;
+  if (!list.length) { $('#matchTitle').textContent = 'No crew yet'; $('#noMatch').innerHTML = `Nobody going to ${esc(c.artist)} fits your preferences yet. <div class="row"><a class="btn small" href="#people">Widen my preferences</a><a class="btn small ghost" href="#calendar">Try another concert</a></div>`; $('#matches').innerHTML = ''; return; }
+  $('#matchTitle').textContent = `We found your crew for ${c.artist}`;
+  $('#matches').innerHTML = list.map(x => `<article class="mcard">
+    <div class="mtop"><span class="av" style="background:${x.m.col}">${esc(initials(x.m.name))}</span><div><div class="mname">${esc(x.m.name)}, ${x.m.age}</div><div class="venue">From ${esc(x.m.from)} · in Madrid this year</div></div></div>
+    <div class="pct">${x.pct}%<small>taste match</small></div>
+    <div class="venue">${x.shared.length ? 'You both play ' + esc(x.shared.slice(0, 3).join(', ')) : 'Top artists: ' + esc(x.m.artists.slice(0, 3).join(', '))}</div>
+    <span class="badge ${x.m.mutual ? 'mut' : 'none'}">${x.m.mutual ? x.m.mutual + ' mutual friend' + (x.m.mutual > 1 ? 's' : '') : 'No mutual friends yet'}</span>
+    <span class="sample">ID check before you meet</span>
+    <button class="btn small pink sayhi" type="button" data-m="${x.m.id}" data-p="${x.pct}">Say hi to ${esc(x.m.name)}</button></article>`).join('');
+}
+
+/* ---------- chat ---------- */
+const replies = (m, c) => [`Hey! Yes, finally someone else who wants to see ${c.artist} 🙌`.replace(' 🙌',''), `I moved to Madrid in September and nobody I know listens to them.`, `${P.meet === 'at' ? 'Happy to just meet at the show.' : 'Want to grab something before? There are a few bars near ' + c.venue + '.'}`, `Perfect. Let’s confirm in the app so we both get the reminder.`];
+function renderChat(){
+  const m = MEMBERS.find(x => x.id === (P.match && P.match.id)); const c = byId[P.picked];
+  if (!m) { location.hash = 'match'; return; }
+  $('#chatCrumb').textContent = `${c.artist} · ${fmt(c.date).long}`;
+  $('#chatTitle').textContent = `Say hi to ${m.name}`;
+  $('#chatHead').innerHTML = `<span class="av" style="background:${m.col};width:44px;height:44px;font-size:20px">${esc(initials(m.name))}</span><div><b>${esc(m.name)}, ${m.age}</b><div class="sample">${P.match.pct}% taste match</div></div>`;
+  if (!P.chat.length) P.chat.push({who:'sys', t:`You matched with ${m.name}. Be kind, meet in public, and tell a friend your plans.`});
+  $('#msgs').innerHTML = P.chat.map(x => `<div class="msg ${x.who}">${esc(x.t)}</div>`).join('');
+  $('#msgs').scrollTop = 1e6;
+  const op = [`First time seeing ${c.artist} live?`, `Shall we grab a drink before?`, `Which song are you hoping they play?`];
+  $('#openers').innerHTML = P.chat.some(x => x.who === 'me') ? '' : op.map(t => `<button type="button" data-op="${esc(t)}">${esc(t)}</button>`).join('');
+}
+function send(t){
+  t = String(t || '').trim(); if (!t) return;
+  const m = MEMBERS.find(x => x.id === P.match.id), c = byId[P.picked];
+  P.chat.push({who:'me', t}); save(); log('msg'); renderChat();
+  const mine = P.chat.filter(x => x.who === 'me').length, r = replies(m, c);
+  if (mine <= r.length) setTimeout(() => { P.chat.push({who:'them', t:r[mine - 1]}); save(); if (location.hash === '#chat') renderChat(); }, 900);
+}
+$('#compose').addEventListener('submit', e => { e.preventDefault(); send($('#msgIn').value); $('#msgIn').value = ''; });
+
+/* ---------- plan + reminder ---------- */
+function renderPlan(){
+  const c = byId[P.picked], m = MEMBERS.find(x => x.id === (P.match && P.match.id));
+  if (!m) { location.hash = 'match'; return; }
+  $('#planCrumb').textContent = `${c.artist} with ${m.name}`;
+  $('#reminder').hidden = !P.plan; $('#planStatus').textContent = P.plan ? `${m.name} confirmed too. You’re going together.` : '';
+  if (P.plan) fillReminder();
+}
+function fillReminder(){
+  const c = byId[P.picked], f = fmt(c.date), m = MEMBERS.find(x => x.id === P.match.id);
+  $('#remArtist').textContent = c.artist; $('#remDate').textContent = `${f.long} · reminder on ${f.before}`; $('#remVenue').textContent = c.venue;
+  $('#remMeet').textContent = `${P.plan.point}, ${P.plan.time.toLowerCase()}`; $('#remWith').textContent = `${m.name} (${P.match.pct}% taste match)`;
+  renderWarmup();
+}
+$('#confirmPlan').addEventListener('click', () => {
+  const m = MEMBERS.find(x => x.id === P.match.id);
+  P.plan = {point:$('#meetPoint').value, time:$('#meetTime').value}; save();
+  $('#planStatus').textContent = `Waiting for ${m.name} to confirm…`;
+  setTimeout(() => { $('#planStatus').textContent = `${m.name} confirmed too. You’re going together.`; $('#reminder').hidden = false; fillReminder(); log('plan_confirm', {c:P.picked}); }, 1100);
+});
+
+function renderWarmup(){
+  const c = byId[P.picked], m = MEMBERS.find(x => x.id === (P.match && P.match.id));
+  $('#warmNote').textContent = `Play ${c.artist} on the way${m ? ' and send it to ' + m.name : ''}.`;
+  $('#warmup').innerHTML = c.sp ? `<iframe title="${esc(c.artist)} on Spotify" src="https://open.spotify.com/embed/artist/${esc(c.sp)}?theme=0" height="152" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>` : `<p style="margin:10px 0 0"><a class="btn small" href="https://open.spotify.com/search/${encodeURIComponent(c.artist)}">Listen on Spotify</a></p>`;
+}
+
+/* ---------- my nights ---------- */
+function renderNights(){
+  const el = $('#nightList');
+  if (!P.plan || !P.match) { el.innerHTML = `<p class="box">No nights planned yet. Pick a concert and find your crew.</p><div class="row"><a class="btn pink" href="#calendar">Find a concert</a></div>`; return; }
+  const c = byId[P.picked], f = fmt(c.date), m = MEMBERS.find(x => x.id === P.match.id);
+  el.innerHTML = `<div class="ticket" style="margin-top:0"><p style="margin:0;font-weight:700">${esc(f.long)}</p><h3>${esc(c.artist)}</h3>
+    <dl class="kv"><dt>Venue</dt><dd>${esc(c.venue)}</dd><dt>Meet</dt><dd>${esc(P.plan.point)}, ${esc(P.plan.time.toLowerCase())}</dd><dt>With</dt><dd>${esc(m.name)} (${P.match.pct}% taste match)</dd></dl>
+    <div class="perf"></div><div class="row" style="margin-top:0"><a class="btn small" href="#chat" style="background:#fff;color:#141414;border-color:#fff">Message ${esc(m.name)}</a><a class="btn small ghost" href="#review" style="color:#fff;border-color:#fff">How was the night?</a></div></div>`;
+}
+
+/* ---------- review ---------- */
+const rv = {went:null, comfort:null, music:null, again:null};
+function renderReview(){
+  const c = byId[P.picked], m = MEMBERS.find(x => x.id === (P.match && P.match.id));
+  if (!m) { location.hash = 'match'; return; }
+  $('#revCrumb').textContent = `The morning after ${c.artist} with ${m.name}`;
+  const chip = (id, key, opts) => $(id).innerHTML = opts.map(([v, l]) => `<button class="chipbtn" type="button" data-rk="${key}" data-rv="${v}" aria-pressed="${rv[key] === v}">${l}</button>`).join('');
+  chip('#rWent', 'went', [['yes','Yes'],['no','No']]); chip('#rAgain', 'again', [['yes','Yes'],['maybe','Maybe'],['no','No']]);
+  const sc = (id, key) => $(id).innerHTML = [1,2,3,4,5].map(n => `<button type="button" data-rk="${key}" data-rv="${n}" aria-pressed="${rv[key] === n}">${n}</button>`).join('');
+  sc('#rComfort', 'comfort'); sc('#rMusic', 'music');
+}
+$('#sendReview').addEventListener('click', () => {
+  if (!rv.went || !rv.comfort || !rv.music || !rv.again) { $('#eReview').textContent = 'Answer the four questions to send your review'; return; }
+  $('#eReview').textContent = ''; P.review = Object.assign({}, rv, {text:$('#rText').value.trim()}); save();
+  log('review', {went:rv.went, comfort:rv.comfort, music:rv.music, again:rv.again}); location.hash = 'thanks';
+});
+
+/* ---------- clicks ---------- */
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.classList.contains('interest')) openSheet(t.dataset.id);
+  else if (t.dataset.genre) { genreFilter = t.dataset.genre; log('filter', {g:genreFilter}); renderCards(); }
+  else if (t.dataset.add) { addArtist(t.dataset.add, 'picked'); $('#artistIn').value = ''; renderTaste(); }
+  else if (t.dataset.rm) { P.artists.splice(+t.dataset.rm, 1); save(); renderTaste(); }
+  else if (t.dataset.tg) { const g = t.dataset.tg; P.genres = P.genres.includes(g) ? P.genres.filter(x => x !== g) : [...P.genres, g]; save(); renderTaste(); }
+  else if (t.dataset.gp) { P.gender = t.dataset.gp; save(); renderPeople(); }
+  else if (t.dataset.meet) { P.meet = t.dataset.meet; save(); renderMatch(); }
+  else if (t.classList.contains('sayhi')) { P.match = {id:t.dataset.m, pct:+t.dataset.p}; P.chat = []; P.plan = null; save(); log('chat_start', {m:t.dataset.m, pct:+t.dataset.p, meet:P.meet}); location.hash = 'chat'; }
+  else if (t.dataset.op) send(t.dataset.op);
+  else if (t.dataset.rk) { rv[t.dataset.rk] = t.dataset.rk === 'comfort' || t.dataset.rk === 'music' ? +t.dataset.rv : t.dataset.rv; renderReview(); }
+});
+$('#sheetClose').addEventListener('click', closeSheet);
+$('#clearGenre').addEventListener('click', () => { genreFilter = 'All'; renderCards(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+
+/* ---------- team view ---------- */
+function stats(){
+  const ev = store.get(KEY_EV, []);
+  const ses = (type, f) => new Set(ev.filter(e => e.type === type && (!f || f(e))).map(e => e.s)).size;
+  const visits = ses('visit');
+  const reviews = ev.filter(e => e.type === 'review');
+  const avg = k => reviews.length ? (reviews.reduce((a, r) => a + r[k], 0) / reviews.length).toFixed(1) : '–';
+  const per = CONCERTS.map(c => ({c, taps: ev.filter(e => e.type === 'interested' && e.c === c.id).length, regs: new Set(ev.filter(e => e.type === 'register' && e.c === c.id).map(e => e.s)).size})).filter(x => x.taps || x.regs).sort((a, b) => b.regs - a.regs || b.taps - a.taps);
+  return {visits, cal:ses('calendar'), int:ses('interested'), reg:ses('register', e => !e.again), spotTap:ses('spotify_tap'), spotOk:ses('spotify_ok'), taste:ses('taste'), match:ses('match_view'), chat:ses('chat_start'), plan:ses('plan_confirm'), review:ses('review'), mutual:ses('register', e => e.who === 'mutual'), comfort:avg('comfort'), music:avg('music'), per, errors:ev.filter(e => e.type === 'form_error').length};
+}
+function renderTeam(){
+  const s = stats(), base = Math.max(s.visits, 1), pc = n => Math.round(n / base * 100);
+  const rows = [['Visited the page', s.visits], ['Opened the calendar', s.cal], ['Tapped “I’m interested”', s.int], ['Registered with a concert', s.reg, 1], ['Tapped “Connect Spotify”', s.spotTap], ['Spotify import worked', s.spotOk], ['Added their taste', s.taste], ['Chose mutual friends only', s.mutual], ['Saw their matches', s.match], ['Started a chat', s.chat], ['Confirmed plans', s.plan], ['Reviewed the night', s.review]];
+  $('#funnel').innerHTML = rows.map(([l, n, key]) => `<div class="fr${key ? ' key' : ''}"><span>${l}</span><span class="bar"><i style="width:${pc(n)}%"></i></span><span class="v">${n} · ${pc(n)}%</span></div>`).join('');
+  $('#conv').textContent = pc(s.reg) + '%'; $('#spotKpi').textContent = `${s.spotTap} of ${s.visits}`; $('#comfortKpi').textContent = s.comfort === '–' ? '–' : s.comfort + ' / 5';
+  $('#perConcert').innerHTML = s.per.length ? s.per.map(x => `<tr><td>${esc(x.c.artist)}</td><td>${x.taps}</td><td>${x.regs}</td></tr>`).join('') : '<tr><td colspan="3">No taps yet. Hand the phone to your first tester.</td></tr>';
+}
+$('#newTester').addEventListener('click', () => { newSession(); P = blank(); save(); $('#teamMsg').textContent = 'New tester started. Hand over the phone on the home page.'; location.hash = 'home'; });
+$('#copy').addEventListener('click', async () => {
+  const s = stats();
+  const txt = `CREW ${VERSION} · test results\nTesters: ${s.visits}\nOpened calendar: ${s.cal}\nTapped I'm interested: ${s.int}\nRegistered with a concert: ${s.reg} (${Math.round(s.reg / Math.max(s.visits, 1) * 100)}%)\nTapped Connect Spotify: ${s.spotTap} (import worked: ${s.spotOk})\nAdded taste: ${s.taste}\nChose mutual friends only: ${s.mutual}\nSaw matches: ${s.match} · started chat: ${s.chat} · confirmed plans: ${s.plan} · reviewed: ${s.review}\nAverage comfort: ${s.comfort} · average music match: ${s.music}\nForm errors: ${s.errors}\nPer concert: ${s.per.map(x => x.c.artist + ' ' + x.taps + ' taps/' + x.regs + ' sign-ups').join('; ')}`;
+  try { await navigator.clipboard.writeText(txt); $('#teamMsg').textContent = 'Results copied. Paste them into the Sprint review notes in Jira.'; } catch(e){ $('#teamMsg').textContent = txt; }
+});
+let armed = false;
+$('#reset').addEventListener('click', () => {
+  if (!armed) { armed = true; $('#reset').textContent = 'Tap again to delete all test data'; setTimeout(() => { armed = false; $('#reset').textContent = 'Reset test data'; }, 4000); return; }
+  store.set(KEY_EV, []); newSession(); P = blank(); save(); armed = false; $('#reset').textContent = 'Reset test data'; $('#teamMsg').textContent = 'Test data cleared.'; renderTeam();
+});
+
+/* ---------- routing ---------- */
+const ROUTES = ['home','calendar','join','music','people','done','match','chat','plan','nights','review','thanks','team'];
+function show(r){
+  if (['join','music','people','done','match','chat','plan','review'].includes(r) && !P.picked) r = 'calendar';
+  if (['music','people'].includes(r) && !P.email) r = 'join';
+  if (['done','match','chat','plan','review'].includes(r) && !P.registered) r = P.email ? 'people' : 'join';
+  if (['chat','plan','review'].includes(r) && !P.match) r = 'match';
+  if (r === 'review' && !P.plan) r = 'plan';
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + r));
+  closeSheet();
+  $('#hdrCta').textContent = P.registered ? 'My nights' : 'Get early access'; $('#hdrCta').setAttribute('href', P.registered ? '#nights' : '#calendar');
+  if (r === 'home') once('visit');
+  if (r === 'calendar') { once('visit'); once('calendar'); renderCards(); }
+  if (r === 'join') { $('#joinTitle').textContent = `Find your crew for ${byId[P.picked].artist}`; $('#email').value = P.email; $('#cityIn').value = P.city; $('#adult').checked = P.adult; }
+  if (r === 'music') renderTaste();
+  if (r === 'people') renderPeople();
+  if (r === 'done') renderDone();
+  if (r === 'match') renderMatch();
+  if (r === 'chat') renderChat();
+  if (r === 'plan') renderPlan();
+  if (r === 'nights') renderNights();
+  if (r === 'review') renderReview();
+  if (r === 'team') renderTeam();
+  if (location.hash.slice(1) !== r && location.hash && !location.hash.startsWith('#home-')) history.replaceState(null, '', '#' + r);
+  window.scrollTo(0, 0);
+}
+const route = () => { const h = (location.hash || '#home').slice(1); if (h.startsWith('home-')) { show('home'); const t = document.getElementById(h); if (t) t.scrollIntoView(); return; } show(ROUTES.includes(h) ? h : 'home'); };
+window.addEventListener('hashchange', route);
+spotifyReturn();
+route();
+}
+</script>
+</body>
+</html>
