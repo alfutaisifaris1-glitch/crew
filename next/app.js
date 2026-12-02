@@ -277,9 +277,9 @@ function why(e, q) {
 function heroSearch() {
   const raw = $('#heroSearch').value.trim(), q = norm(raw), box = $('#heroResults');
   if (q.length < 2) { box.innerHTML = ''; return; }
-  const city = myCity();
+  const city = myCity(), cc = ccOf(city), near = e => e.city === city ? 0 : e.country === cc ? 1 : 2;   // best name match first, then closest to you, then soonest
   const hits = EVENTS.map(e => [nameRank(e, q), e]).filter(x => x[0] < 9);
-  hits.sort((a, b) => a[0] - b[0] || (a[1].city === city ? 0 : 1) - (b[1].city === city ? 0 : 1) || a[1].date.localeCompare(b[1].date));
+  hits.sort((a, b) => a[0] - b[0] || near(a[1]) - near(b[1]) || a[1].date.localeCompare(b[1].date));
   box.innerHTML = hits.length ? hits.slice(0, 4).map(x => gigRow(x[1], null, {year: true, note: why(x[1], q)})).join('') + (hits.length > 4 ? `<p><a class="link" href="#gigs" data-q="${esc(raw)}">See all ${fmtN(hits.length)} concerts</a></p>` : '')
     : `<p>${!LOADED && !FAILED ? 'Looking through the concerts…' : `No concerts for “${esc(raw)}” in our list yet.`} <a class="link" href="#gigs">Browse all concerts</a></p>`;
 }
